@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet"
+  />
+  <title>Abaya Details - Alreem Abaya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header Section -->
+  <div class="header">
+    <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <img class="logo" src="images/logo.png" />
+    </div>
+  </div>
+
+  <!-- Product Details Section -->
+  <div class="product-details">
+    <div class="product-image">
+      <img id="main-image" src="images/abaya1.jpg" alt="Abaya Image" />
+      <div class="view-options">
+        <button class="view-btn" onclick="viewImage('images/abaya1.jpg')">View Image</button>
+        <button class="view-btn" onclick="view3D('abaya1')">View Video</button>
+      </div>
+    </div>
+    <div class="product-info">
+      <h1 id="product-title">Classic Black Abaya</h1>
+      <p id="designer">Asma Noor Designer</p>
+      <span id="price" class="price">$89.99</span>
+      <p id="description">This elegant classic black abaya features a timeless design perfect for any occasion. Made from high-quality fabric with comfortable fit.</p>
+      <div class="product-options">
+        <label for="size">Size:</label>
+        <select id="size">
+          <option>S</option>
+          <option>M</option>
+          <option>L</option>
+          <option>XL</option>
+        </select>
+        <label for="color">Color:</label>
+        <select id="color">
+          <option>Black</option>
+          <option>Navy</option>
+          <option>Gray</option>
+        </select>
+      </div>
+     <button class="btn add-to-cart" id="orderBtn">Place Order</button>
+<button class="btn buy-now" id="customOrderBtn">Custom Order</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Alreem Abaya</p>
+  </footer>
+
+  <style>
+    .product-details {
+      display: flex;
+      padding: 40px 25px;
+      background-color: #f8f8f8;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .product-image {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .product-image img {
+      width: 100%;
+      max-width: 500px;
+      border-radius: 20px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .view-options {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+
+    .view-btn {
+      background-color: #802de3;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .view-btn:hover {
+      background-color: #a971ec;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .product-info h1 {
+      color: #030006;
+      font-size: 2.5em;
+      margin-bottom: 10px;
+    }
+
+    .product-info p {
+      color: #802de3;
+      font-size: 1.2em;
+      margin-bottom: 20px;
+    }
+
+    .product-info .price {
+      font-size: 2em;
+      font-weight: bold;
+      color: #802de3;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .product-options {
+      margin-bottom: 30px;
+    }
+
+    .product-options label {
+      display: block;
+      margin-bottom: 5px;
+      color: #030006;
+      font-weight: bold;
+    }
+
+    .product-options select {
+      padding: 8px 15px;
+      border: 1px solid #802de3;
+      border-radius: 10px;
+      background-color: white;
+      color: #030006;
+      font-family: "Roboto", sans-serif;
+      margin-bottom: 15px;
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .add-to-cart, .buy-now {
+      margin-right: 10px;
+      padding: 15px 30px;
+      font-size: 1.1em;
+    }
+
+    .buy-now {
+      background-color: #a971ec;
+    }
+
+    .buy-now:hover {
+      background-color: #802de3;
+    }
+  </style>
+
+
+
+  <script>
+function getQueryParam(param) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(param);
+}
+
+async function loadProduct() {
+  const abayaId = getQueryParam("id");
+
+  if (!abayaId) {
+    alert("No product selected");
+    return;
+  }
+
+  try {
+    const response = await fetch(`http://localhost:5000/api/abayas/${abayaId}`);
+    const product = await response.json();
+
+    if (!response.ok) {
+      alert(product.error || "Product not found");
+      return;
+    }
+
+   document.getElementById("main-image").src =
+  product.image_url
+    ? "http://localhost:5000" + product.image_url
+    : "images/abaya1.jpg";
+
+    document.getElementById("product-title").textContent = product.abaya_name;
+    document.getElementById("designer").textContent = `Designer ID: ${product.designer_id}`;
+    document.getElementById("price").textContent = `RM ${product.price}`;
+    document.getElementById("description").textContent =
+      product.description || "No description available.";
+
+    document.querySelector(".view-options .view-btn:first-child").onclick = () =>
+      viewImage(
+        product.image_url
+          ? "http://localhost:5000" + product.image_url
+          : "images/abaya1.jpg"
+      );
+
+    document.querySelector(".view-options .view-btn:last-child").onclick = () =>
+      view3D(product.abaya_id);
+
+  } catch (error) {
+    console.error("Error loading product:", error);
+    alert("Failed to load product");
+  }
+}
+
+function viewImage(imageSrc) {
+  window.open(imageSrc, "_blank");
+}
+
+function view3D(abayaId) {
+  alert("3D view for abaya ID " + abayaId + " - can be connected later");
+}
+
+
+async function placeOrder(orderType) {
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    alert("Please sign in first");
+    window.location.href = "signin.html";
+    return;
+  }
+
+  const abayaId = getQueryParam("id");
+  const size = document.getElementById("size").value;
+  const color = document.getElementById("color").value;
+
+  if (!abayaId) {
+    alert("No abaya selected");
+    return;
+  }
+
+  try {
+    const productResponse = await fetch(`http://localhost:5000/api/abayas/${abayaId}`);
+    const product = await productResponse.json();
+
+    if (!productResponse.ok) {
+      alert(product.error || "Could not load product price");
+      return;
+    }
+
+    const response = await fetch("http://localhost:5000/api/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        abaya_id: abayaId,
+        order_type: orderType,
+        size,
+        color
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      const amount = product.price;
+      const orderId = data.order_id;
+
+      window.location.href = `payment.html?order_id=${orderId}&amount=${amount}`;
+    } else {
+      alert(data.error || "Failed to place order");
+    }
+  } catch (error) {
+    console.error("Order error:", error);
+    alert("Server error");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  loadProduct();
+
+  document.getElementById("orderBtn").addEventListener("click", function () {
+    placeOrder("ready-made");
+  });
+
+  document.getElementById("customOrderBtn").addEventListener("click", function () {
+    placeOrder("custom");
+  });
+});
+</script>
+
+</body>
+</html>

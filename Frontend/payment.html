@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Alreem</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6a0dad, #b57edc);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .form-card {
+            background: white;
+            padding: 35px 40px;
+            border-radius: 18px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            animation: fadeIn 0.6s ease;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #6a0dad;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            outline: none;
+            transition: 0.25s;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        input:focus, select:focus {
+            border-color: #8a2be2;
+            box-shadow: 0 0 6px rgba(138,43,226,0.4);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background-color: #6a0dad;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        button:hover {
+            background-color: #b57edc;
+        }
+
+        .card-details {
+            display: flex;
+            gap: 10px;
+        }
+
+        .card-details input {
+            flex: 1;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-card">
+  <h2>Payment</h2>
+
+  <input type="text" id="order_id" placeholder="Order ID" readonly>
+  <input type="text" id="amount" placeholder="Amount" readonly>
+
+  <select id="payment_method">
+    <option value="card">Card</option>
+    <option value="online banking">Online Banking</option>
+    <option value="cash on delivery">Cash on Delivery</option>
+  </select>
+
+  <button id="payBtn">Pay Now</button>
+  <p id="msg"></p>
+</div>
+
+<script>
+function getQueryParam(param) {
+  const urlParams = new URLSearchParams(window.location.search);
+  return urlParams.get(param);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  const orderId = getQueryParam("order_id");
+  const amount = getQueryParam("amount");
+
+  if (orderId) document.getElementById("order_id").value = orderId;
+  if (amount) document.getElementById("amount").value = amount;
+
+  document.getElementById("payBtn").addEventListener("click", makePayment);
+});
+
+async function makePayment() {
+  const token = localStorage.getItem("token");
+  const order_id = document.getElementById("order_id").value;
+  const amount = document.getElementById("amount").value;
+  const payment_method = document.getElementById("payment_method").value;
+  const msg = document.getElementById("msg");
+
+  if (!token) {
+    msg.textContent = "Please sign in first.";
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:5000/api/payments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        order_id,
+        amount,
+        payment_method
+      })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      msg.textContent = data.message || "Payment created";
+    } else {
+      msg.textContent = data.error || "Payment failed";
+    }
+  } catch (error) {
+    console.error("Payment error:", error);
+    msg.textContent = "Server error";
+  }
+}
+</script>
+
+</body>
+</html>

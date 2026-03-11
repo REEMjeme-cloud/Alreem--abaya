@@ -1,0 +1,201 @@
+const express = require("express");
+const router = express.Router();
+const db = require("../config/db");
+const verifyToken = require("../middleware/auth");
+const isDesigner = require("../middleware/isDesigner");
+const multer = require("multer");
+const path = require("path");
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "uploads/");
+  },
+  filename: function (req, file, cb) {
+    const uniqueName = Date.now() + path.extname(file.originalname);
+    cb(null, uniqueName);
+  }
+});
+
+const upload = multer({ storage });
+
+// CREATE ABAYA
+router.post("/", upload.single("image"), verifyToken, isDesigner, (req, res) => {
+  const abaya_name = req.body?.abaya_name;
+  const fabric_type = req.body?.fabric_type;
+  const price = req.body?.price;
+  const description = req.body?.description;
+  const user_id = req.user?.user_id;
+  const image_url = req.file ? `/uploads/${req.file.filename}` : null;
+
+  if (!abaya_name || !fabric_type || !price || !description) {
+    return res.status(400).json({ error: "Missing form fields" });
+  }
+
+  if (!user_id) {
+    return res.status(401).json({ error: "User not found in token" });
+  }
+
+  // Step 1: Check if designer profile exists, if not create it
+  const profileSql = "SELECT designer_id FROM designer_profiles WHERE user_id = ?";
+
+  db.query(profileSql, [user_id], (profileErr, profileResults) => {
+    if (profileErr) {
+      console.error("Designer profile lookup error:", profileErr);
+      return res.status(500).json({ error: profileErr.message });
+    }
+
+    // If profile exists, use it
+    if (profileResults.length > 0 && profileResults[0].designer_id) {
+      const designer_id = profileResults[0].designer_id;
+      insertAbaya(designer_id);
+    } else {
+      // If profile doesn't exist, create designer entry first
+      const createDesignerSql = "INSERT INTO designers () VALUES ()";
+
+      db.query(createDesignerSql, (designerErr, designerResult) => {
+        if (designerErr) {
+          console.error("Create designer error:", designerErr);
+          return res.status(500).json({ error: "Failed to create designer: " + designerErr.message });
+        }
+
+        const des_id = designerResult.insertId;
+
+        // Now create designer profile with designer_id = des_id
+        const createProfileSql = `
+          INSERT INTO designer_profiles (designer_id, user_id, portfolio, created_at, updated_at)
+          VALUES (?, ?, '', NOW(), NOW())
+        `;
+
+        db.query(createProfileSql, [des_id, user_id], (createErr, createResult) => {
+          if (createErr) {
+            console.error("Create profile error:", createErr);
+            return res.status(500).json({ error: "Failed to create designer profile: " + createErr.message });
+          }
+
+          insertAbaya(des_id);
+        });
+      });
+    }
+
+    // Helper function to insert abaya
+    function insertAbaya(designer_id) {
+      const sql = `
+        INSERT INTO abayas
+        (designer_id, abaya_name, fabric_type, price, description, image_url, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())
+      `;
+
+      db.query(
+        sql,
+        [designer_id, abaya_name, fabric_type, price, description, image_url],
+        (err, result) => {
+          if (err) {
+            console.error("Create abaya error:", err);
+            return res.status(500).json({ error: err.message });
+          }
+
+          res.status(201).json({
+            message: "Abaya created successfully",
+            abaya_id: result.insertId,
+            image_url
+          });
+        }
+      );
+    }
+  });
+});
+
+// GET ALL ABAYAS
+router.get("/", (req, res) => {
+  const sql = `
+    SELECT a.*, u.name AS designer_name
+    FROM abayas a
+    JOIN designer_profiles dp ON a.designer_id = dp.designer_id
+    JOIN users u ON dp.user_id = u.user_id
+    ORDER BY a.created_at DESC
+  `;
+
+
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("GET abayas error:", err);
+      return res.status(500).json({ error: "Database error" });
+    }
+
+    res.json(results);
+  });
+});
+
+// GET SINGLE ABAYA
+router.get("/:id", (req, res) => {
+  db.query(
+    "SELECT * FROM abayas WHERE abaya_id = ?",
+    [req.params.id],
+    (err, results) => {
+      if (err) {
+        return res.status(500).json({ error: "Database error" });
+      }
+
+      if (results.length === 0) {
+        return res.status(404).json({ error: "Abaya not found" });
+      }
+
+      res.json(results[0]);
+    }
+  );
+});
+
+// UPDATE ABAYA
+router.put("/:id", verifyToken, isDesigner, (req, res) => {
+  const { designer_id, abaya_name, fabric_type, price, description } = req.body;
+
+  if (!designer_id || !abaya_name || !fabric_type || !price || !description) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+
+  // Check if designer_id exists in designer_profiles
+  const checkSql = "SELECT designer_id FROM designer_profiles WHERE designer_id = ?";
+  db.query(checkSql, [designer_id], (checkErr, checkResults) => {
+    if (checkErr) {
+      return res.status(500).json({ error: checkErr.message });
+    }
+    if (checkResults.length === 0) {
+      return res.status(400).json({ error: "Invalid designer_id: does not exist" });
+    }
+
+    const sql = `
+      UPDATE abayas
+      SET designer_id=?, abaya_name=?, fabric_type=?, price=?, description=?, updated_at=NOW()
+      WHERE abaya_id=?
+    `;
+
+    db.query(
+      sql,
+      [designer_id, abaya_name, fabric_type, price, description, req.params.id],
+      (err) => {
+        if (err) {
+          return res.status(500).json({ error: "Database error" });
+        }
+
+        res.json({ message: "Abaya updated successfully" });
+      }
+    );
+  });
+});
+
+// DELETE ABAYA
+router.delete("/:id", verifyToken, isDesigner, (req, res) => {
+  db.query(
+    "DELETE FROM abayas WHERE abaya_id = ?",
+    [req.params.id],
+    (err) => {
+      if (err) {
+        return res.status(500).json({ error: "Database error" });
+      }
+
+      res.json({ message: "Abaya deleted successfully" });
+    }
+  );
+});
+
+module.exports = router;

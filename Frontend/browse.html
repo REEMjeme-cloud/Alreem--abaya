@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet"
+  />
+  <title>Browse Collections - Alreem Abaya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<script>
+async function loadAbayas() {
+  const container = document.getElementById("abayaContainer");
+
+  try {
+    const response = await fetch("http://localhost:5000/api/abayas");
+    const abayas = await response.json();
+
+    container.innerHTML = "";
+
+    if (!abayas || abayas.length === 0) {
+      container.innerHTML = "<p>No abayas found.</p>";
+      return;
+    }
+
+    abayas.forEach(abaya => {
+      container.innerHTML += `
+        <div class="card" onclick="viewAbaya(${abaya.abaya_id})">
+<img src="${abaya.image_url ? 'http://localhost:5000' + abaya.image_url : 'images/abaya1.jpg'}" alt="${abaya.abaya_name}">          <div class="card-info">
+            <div class="card-name">
+              <p>Designer ID: ${abaya.designer_id}</p>
+              <h3>${abaya.abaya_name}</h3>
+              <span class="price">RM ${abaya.price}</span>
+              <p>${abaya.fabric_type}</p>
+            </div>
+            <a href="#" class="shop-link" onclick="event.stopPropagation(); viewAbaya(${abaya.abaya_id})">
+              <img src="images/online shop.png" />
+            </a>
+          </div>
+        </div>
+      `;
+    });
+
+  } catch (error) {
+    console.error("Error loading abayas:", error);
+    container.innerHTML = "<p>Failed to load abayas.</p>";
+  }
+}
+
+function viewAbaya(id) {
+  window.location.href = `product.html?id=${id}`;
+}
+
+loadAbayas();
+</script>
+
+<body>
+
+  <!-- Header Section -->
+  <div class="header">
+    <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <img class="logo" src="images/logo.png" />
+    </div>
+  </div>
+
+  <!-- Browse Header -->
+  <div class="browse-header">
+    <h1>Browse Our Collections</h1>
+    <p>Discover elegant abayas from talented designers</p>
+    <div class="filters">
+      <select class="filter-select">
+        <option>All Categories</option>
+        <option>Classic Black</option>
+        <option>Embroidered</option>
+        <option>Modern</option>
+        <option>Traditional</option>
+      </select>
+      <select class="filter-select">
+        <option>All Designers</option>
+        <option>Asma Noor</option>
+        <option>Fay Ahmed</option>
+        <option>Abeer Idres</option>
+        <option>Nada Hassen</option>
+        <option>Rurinoo</option>
+      </select>
+      <input type="text" placeholder="Search abayas..." class="search-input" />
+      <button class="btn">Search</button>
+    </div>
+  </div>
+
+<div class="collections-grid" id="abayaContainer"></div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2026 Alreem Abaya</p>
+  </footer>
+
+  
+    <!-- Browse Page Styles -->
+<style>
+
+.browse-header {
+  background-color: #dbc2fa;
+  padding: 40px 25px;
+  text-align: center;
+  color: #030006;
+}
+
+.browse-header h1 {
+  font-size: 2.5em;
+  margin-bottom: 10px;
+  color: #802de3;
+}
+
+.browse-header p {
+  font-size: 1.2em;
+  margin-bottom: 30px;
+}
+
+.filters {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.filter-select {
+  padding: 8px 15px;
+  border: 1px solid #802de3;
+  border-radius: 20px;
+  background-color: white;
+  color: #802de3;
+  font-family: "Roboto", sans-serif;
+}
+
+.search-input {
+  padding: 8px 15px;
+  border: 1px solid #802de3;
+  border-radius: 20px;
+  background-color: white;
+  color: #030006;
+  font-family: "Roboto", sans-serif;
+  min-width: 200px;
+}
+
+.collections-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+  padding: 40px 25px;
+  background-color: #f8f8f8;
+}
+
+.card {
+  width: 300px;
+  background-color: #EEEEEE;
+  border-radius: 20px;
+  margin: 15px;
+  overflow: hidden; /* important for image zoom */
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Main image */
+.card img {
+  width: 100%;
+  transition: transform 0.4s ease;
+}
+
+/* Image zoom effect */
+.card:hover img {
+  transform: scale(1.08);
+}
+
+/* Card content */
+.card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+}
+
+/* Small profile image */
+.card-info img {
+  width: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* Small image slight pop */
+.card-info img:hover {
+  transform: scale(1.1);
+}
+.card-name {
+  flex: 1;
+  min-width: 150px;
+}
+
+.card-name p {
+  color: #802de3;
+  font-size: 0.9em;
+  margin: 0 0 5px 0;
+}
+
+.card-name h3 {
+  color: #030006;
+  font-size: 1.1em;
+  margin: 0 0 5px 0;
+}
+
+.price {
+  color: #802de3;
+  font-weight: bold;
+  font-size: 1.2em;
+}
+
+.view-options {
+  display: flex;
+  gap: 5px;
+  margin: 0 10px;
+}
+
+.view-btn {
+  background-color: #802de3;
+  color: #ffffff;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 0.8em;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.view-btn:hover {
+  background-color: #a971ec;
+}
+
+.shop-link {
+  margin-left: 10px;
+}
+
+.shop-link img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.shop-link img:hover {
+  transform: scale(1.1);
+}
+</style>
+
+<script>
+function viewImage(imageSrc) {
+  // Open image in a new window or modal
+  window.open(imageSrc, '_blank');
+}
+
+function view3D(abayaId) {
+  // For 3D view, you could integrate a 3D viewer library like Three.js
+  // For now, show an alert
+  alert('3D view for ' + abayaId + ' - This would open a 3D model viewer');
+}
+</script>
+
+<script>
+async function loadAbayas() {
+  const container = document.getElementById("abayaContainer");
+
+  try {
+    const response = await fetch("http://localhost:5000/api/abayas");
+    const abayas = await response.json();
+
+    container.innerHTML = "";
+
+    if (!response.ok) {
+      container.innerHTML = "<p>Failed to load abayas.</p>";
+      return;
+    }
+
+    if (!abayas || abayas.length === 0) {
+      container.innerHTML = "<p>No abayas found.</p>";
+      return;
+    }
+
+    abayas.forEach(abaya => {
+      const imageSrc = abaya.image_url
+        ? `http://localhost:5000${abaya.image_url}`
+        : "images/abaya1.jpg";
+
+      container.innerHTML += `
+        <div class="card" onclick="goToProduct(${abaya.abaya_id})">
+          <img src="${imageSrc}" alt="${abaya.abaya_name}" />
+          <div class="card-info">
+            <div class="card-name">
+              <p>${abaya.designer_name || "Designer"}</p>
+              <h3>${abaya.abaya_name}</h3>
+              <span class="price">SAR ${Number(abaya.price).toFixed(2)}</span>
+              <p>${abaya.description || ""}</p>
+            </div>
+            <a href="#" class="shop-link" onclick="event.stopPropagation(); goToProduct(${abaya.abaya_id})">
+              <img src="images/online shop.png" alt="Shop" />
+            </a>
+          </div>
+        </div>
+      `;
+    });
+  } catch (error) {
+    console.error("Error loading abayas:", error);
+    container.innerHTML = "<p>Could not load abayas.</p>";
+  }
+}
+
+function goToProduct(id) {
+  window.location.href = `product.html?id=${id}`;
+}
+
+loadAbayas();
+</script>
+
+</body>

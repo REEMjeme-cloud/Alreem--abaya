@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Order - Alreem Abaya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <style>
+    .custom-order-container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    .custom-order-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .custom-order-header h1 {
+      color: #802de3;
+      font-size: 32px;
+      margin-bottom: 10px;
+    }
+
+    .custom-order-header p {
+      color: #666;
+      font-size: 16px;
+    }
+
+    /* Designers Section */
+    .designers-section {
+      margin-bottom: 40px;
+    }
+
+    .designers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .designer-card {
+      background: white;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .designer-card:hover {
+      border-color: #802de3;
+      box-shadow: 0 4px 16px rgba(128, 45, 227, 0.2);
+    }
+
+    .designer-avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #802de3, #c9a5f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 15px;
+      color: white;
+    }
+
+    .designer-name {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+
+    .designer-description {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .designer-rating {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .designer-rating .stars {
+      color: #ffc107;
+    }
+
+    .designer-rating .rating-text {
+      color: #666;
+      font-size: 14px;
+    }
+
+    .designer-card-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .designer-card-buttons button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .chat-btn {
+      background-color: #f0e6ff;
+      color: #802de3;
+      border: 1px solid #802de3;
+    }
+
+    .chat-btn:hover {
+      background-color: #802de3;
+      color: white;
+    }
+
+    .select-btn {
+      background-color: #802de3;
+      color: white;
+    }
+
+    .select-btn:hover {
+      background-color: #a971ec;
+    }
+
+    /* Order Form Section */
+    .order-form-section {
+      display: none;
+      background: #f9f7ff;
+      border-radius: 12px;
+      padding: 30px;
+      margin-top: 30px;
+    }
+
+    .order-form-section.active {
+      display: block;
+    }
+
+    .order-form-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .order-form-header h2 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .order-form-header p {
+      color: #666;
+      font-size: 14px;
+    }
+
+    /* Progress Steps */
+    .progress-steps {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+      position: relative;
+    }
+
+    .progress-steps::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 60px;
+      right: 60px;
+      height: 2px;
+      background: #e0d5f5;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-number {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #e0d5f5;
+      color: #802de3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .step.active .step-number {
+      background: #802de3;
+      color: white;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #999;
+    }
+
+    .step.active .step-label {
+      color: #802de3;
+    }
+
+    /* Selected Designer Display */
+    .selected-designer-display {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 25px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-left: 4px solid #802de3;
+    }
+
+    .selected-designer-display strong {
+      color: #802de3;
+    }
+
+    /* Form Content */
+    .form-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #802de3;
+      box-shadow: 0 0 0 3px rgba(128, 45, 227, 0.1);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    /* Form Steps */
+    .form-step {
+      display: none;
+    }
+
+    .form-step.active {
+      display: block;
+    }
+
+    /* Color Options */
+    .color-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .color-btn {
+      padding: 12px;
+      border: 3px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .color-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .color-btn.selected {
+      border-color: #802de3;
+      box-shadow: 0 0 8px rgba(128, 45, 227, 0.4);
+    }
+
+    /* Embellishment Options */
+    .embellishment-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .embellishment-btn {
+      padding: 12px;
+      background-color: #f0e6ff;
+      color: #802de3;
+      border: 2px solid #e0d5f5;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+      transition: all 0.3s ease;
+    }
+
+    .embellishment-btn:hover {
+      background-color: #e8dffe;
+      border-color: #802de3;
+    }
+
+    .embellishment-btn.selected {
+      background-color: #802de3;
+      color: white;
+      border-color: #802de3;
+    }
+
+    /* Form Buttons */
+    .form-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+      margin-top: 30px;
+    }
+
+    .form-buttons button {
+      padding: 12px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-back {
+      background-color: #e0d5f5;
+      color: #802de3;
+    }
+
+    .btn-back:hover {
+      background-color: #d0c5e5;
+    }
+
+    .btn-next {
+      background-color: #802de3;
+      color: white;
+    }
+
+    .btn-next:hover {
+      background-color: #a971ec;
+    }
+
+    /* Back Link */
+    .back-link {
+      margin-bottom: 20px;
+    }
+
+    .back-link a {
+      color: #802de3;
+      text-decoration: none;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .back-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header Section -->
+  <div class="header">
+    <img class="logo" src="images/logo.png" />
+    <div class="header-links">
+      <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+      <a href="Home.html">Home</a>
+      <a href="browse.html">Browse Collections</a>
+      <a href="custom-order.html">Custom Order</a>
+      <a href="#about-us">About Us</a>
+      <a href="signin.html" class="btn">Sign in</a>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="custom-order-container">
+
+    <!-- Designers Section -->
+    <div id="designersSection" class="designers-section">
+      <div class="custom-order-header">
+        <h1>Choose Your Designer</h1>
+        <p>Select from our talented designers to create your perfect custom abaya</p>
+      </div>
+
+      <div class="designers-grid" id="designersGrid">
+        <!-- Designer cards will be generated here -->
+      </div>
+    </div>
+
+    <!-- Order Form Section -->
+    <div id="orderFormSection" class="order-form-section">
+      <div class="back-link">
+        <a href="#" onclick="backToDesigners()">
+          <i class="fas fa-arrow-left"></i> Back
+        </a>
+      </div>
+
+      <div class="order-form-header">
+        <h2>Custom Abaya Order</h2>
+        <p>Create your perfect abaya with personalized specifications</p>
+      </div>
+
+      <!-- Progress Steps -->
+      <div class="progress-steps">
+        <div class="step active">
+          <div class="step-number">1</div>
+          <div class="step-label">Contact</div>
+        </div>
+        <div class="step">
+          <div class="step-number">2</div>
+          <div class="step-label">Measurements</div>
+        </div>
+        <div class="step">
+          <div class="step-number">3</div>
+          <div class="step-label">Design</div>
+        </div>
+        <div class="step">
+          <div class="step-number">4</div>
+          <div class="step-label">Details</div>
+        </div>
+      </div>
+
+      <!-- Selected Designer -->
+      <div class="selected-designer-display">
+        <span>Selected Designer:</span>
+        <strong id="selectedDesignerName">-</strong>
+      </div>
+
+      <!-- Form Content -->
+      <div class="form-content">
+
+        <!-- Step 1: Contact Information -->
+        <div id="step1" class="form-step active">
+          <h3 style="color: #333; margin-bottom: 20px;">Contact Information</h3>
+
+          <div class="form-group">
+            <label for="fullName">Full Name</label>
+            <input type="text" id="fullName" placeholder="Enter your full name" required>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" placeholder="your.email@example.com" required>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" placeholder="+1 (555) 000-0000" required>
+          </div>
+
+          <div class="form-group">
+            <label for="address">Address</label>
+            <textarea id="address" placeholder="Enter your address" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="specialRequests">Special Requests or Notes</label>
+            <textarea id="specialRequests" placeholder="Any special requests or notes for the designer"></textarea>
+          </div>
+        </div>
+
+        <!-- Step 2: Body Measurements -->
+        <div id="step2" class="form-step">
+          <h3 style="color: #333; margin-bottom: 8px;">Body Measurements</h3>
+          <p style="color: #999; margin-bottom: 20px; font-size: 13px;">Please provide measurements in inches or centimeters</p>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+            <div class="form-group">
+              <label for="height">Height</label>
+              <input type="text" id="height" placeholder="e.g., 165 cm or 5'5&quot;" required>
+            </div>
+
+            <div class="form-group">
+              <label for="shoulderWidth">Shoulder Width</label>
+              <input type="text" id="shoulderWidth" placeholder="e.g., 40 cm" required>
+            </div>
+
+            <div class="form-group">
+              <label for="bust">Bust</label>
+              <input type="text" id="bust" placeholder="e.g., 90 cm" required>
+            </div>
+
+            <div class="form-group">
+              <label for="waist">Waist</label>
+              <input type="text" id="waist" placeholder="e.g., 70 cm" required>
+            </div>
+
+            <div class="form-group">
+              <label for="hip">Hip</label>
+              <input type="text" id="hip" placeholder="e.g., 95 cm" required>
+            </div>
+
+            <div class="form-group">
+              <label for="sleeveLengths">Sleeve Length</label>
+              <input type="text" id="sleeveLengths" placeholder="e.g., 60 cm" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Design Preferences -->
+        <div id="step3" class="form-step">
+          <h3 style="color: #333; margin-bottom: 20px;">Design Preferences</h3>
+
+          <div class="form-group">
+            <label for="style">Style</label>
+            <select id="style" required>
+              <option value="">Select a style</option>
+              <option value="classic">Classic</option>
+              <option value="modern">Modern</option>
+              <option value="glamorous">Glamorous</option>
+              <option value="minimalist">Minimalist</option>
+              <option value="bohemian">Bohemian</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 12px;">Primary Color</label>
+            <div class="color-options">
+              <button type="button" class="color-btn" data-color="Black" style="background-color: #000; color: white;" onclick="selectColor(this, 'Black')">Black</button>
+              <button type="button" class="color-btn" data-color="Navy" style="background-color: #001f3f;" onclick="selectColor(this, 'Navy')">Navy</button>
+              <button type="button" class="color-btn" data-color="Grey" style="background-color: #d3d3d3; color: #333;" onclick="selectColor(this, 'Grey')">Grey</button>
+              <button type="button" class="color-btn" data-color="Beige" style="background-color: #f5e6d3; color: #333;" onclick="selectColor(this, 'Beige')">Beige</button>
+              <button type="button" class="color-btn" data-color="White" style="background-color: #fff; border: 1px solid #ddd; color: #333;" onclick="selectColor(this, 'White')">White</button>
+              <button type="button" class="color-btn" data-color="Burgundy" style="background-color: #800020; color: white;" onclick="selectColor(this, 'Burgundy')">Burgundy</button>
+              <button type="button" class="color-btn" data-color="Emerald" style="background-color: #50c878; color: white;" onclick="selectColor(this, 'Emerald')">Emerald</button>
+              <button type="button" class="color-btn" data-color="Royal Blue" style="background-color: #4169e1; color: white;" onclick="selectColor(this, 'Royal Blue')">Royal Blue</button>
+            </div>
+            <input type="hidden" id="selectedColor">
+          </div>
+
+          <div class="form-group">
+            <label for="fabricType">Fabric Type</label>
+            <select id="fabricType" required>
+              <option value="">Select fabric type</option>
+              <option value="premium-cotton">Premium Cotton</option>
+              <option value="silk">Silk</option>
+              <option value="crepe">Crepe</option>
+              <option value="chiffon">Chiffon</option>
+              <option value="linen">Linen</option>
+              <option value="polyester-blend">Polyester Blend</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label style="display: block; margin-bottom: 12px;">Embellishments (Optional)</label>
+            <div class="embellishment-options">
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Hand Embroidery')">Hand Embroidery</button>
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Beadwork')">Beadwork</button>
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Sequins')">Sequins</button>
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Lace Trim')">Lace Trim</button>
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Pearl Details')">Pearl Details</button>
+              <button type="button" class="embellishment-btn" onclick="toggleEmbellishment(this, 'Crystal Accents')">Crystal Accents</button>
+            </div>
+            <input type="hidden" id="selectedEmbellishments">
+          </div>
+        </div>
+
+        <!-- Step 4: Additional Details -->
+        <div id="step4" class="form-step">
+          <h3 style="color: #333; margin-bottom: 20px;">Additional Details</h3>
+
+          <div class="form-group">
+            <label for="occasion">Occasion</label>
+            <input type="text" id="occasion" placeholder="e.g., Wedding, Daily wear, Special event" required>
+          </div>
+
+          <div class="form-group">
+            <label for="budget">Budget Range</label>
+            <select id="budget" required>
+              <option value="">Select a budget range</option>
+              <option value="under-500">Under $500</option>
+              <option value="500-1000">$500 - $1000</option>
+              <option value="1000-2000">$1000 - $2000</option>
+              <option value="2000-5000">$2000 - $5000</option>
+              <option value="5000-plus">$5000+</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="additionalNotes">Additional Notes</label>
+            <textarea id="additionalNotes" placeholder="Any special requests or design ideas..." required></textarea>
+          </div>
+        </div>
+
+        <!-- Form Buttons -->
+        <div class="form-buttons">
+          <button class="form-buttons button btn-back" onclick="previousStep()">Previous</button>
+          <button id="nextBtn" class="form-buttons button btn-next" onclick="nextStep()">Next</button>
+          <button id="submitBtn" class="form-buttons button btn-next" onclick="submitOrder()" style="display: none;">Submit Order</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Sample designers data
+    const designers = [
+      {
+        id: 1,
+        name: 'Aisha Designs',
+        description: 'Specializing in elegant and modern abayas with traditional touches',
+        rating: 4.8,
+        reviews: 125,
+        icon: '👗'
+      },
+      {
+        id: 2,
+        name: 'Fatima Collections',
+        description: 'Luxury abayas with premium fabrics and intricate embroidery',
+        rating: 4.9,
+        reviews: 98,
+        icon: '✨'
+      },
+      {
+        id: 3,
+        name: 'Noor Fashion',
+        description: 'Contemporary designs blending traditional heritage with modern style',
+        rating: 4.7,
+        reviews: 156,
+        icon: '💎'
+      },
+      {
+        id: 4,
+        name: 'Leila Studio',
+        description: 'Custom abayas with personalized attention and quality craftsmanship',
+        rating: 4.9,
+        reviews: 89,
+        icon: '🌟'
+      },
+      {
+        id: 5,
+        name: 'Zainab Haute',
+        description: 'Premium designer abayas for special occasions and everyday wear',
+        rating: 4.8,
+        reviews: 112,
+        icon: '👑'
+      },
+      {
+        id: 6,
+        name: 'Samira Atelier',
+        description: 'Bespoke abayas crafted with precision and elegance',
+        rating: 4.6,
+        reviews: 87,
+        icon: '🎨'
+      }
+    ];
+
+    let selectedDesigner = null;
+    let currentStep = 1;
+    const totalSteps = 4;
+    let formData = {};
+
+    // Initialize the page
+    function init() {
+      renderDesigners();
+    }
+
+    // Render designer cards
+    function renderDesigners() {
+      const grid = document.getElementById('designersGrid');
+      grid.innerHTML = designers.map(designer => `
+        <div class="designer-card">
+          <div class="designer-avatar">${designer.icon}</div>
+          <div class="designer-name">${designer.name}</div>
+          <div class="designer-description">${designer.description}</div>
+          <div class="designer-rating">
+            <span class="stars">
+              ${'⭐'.repeat(Math.floor(designer.rating))}
+            </span>
+            <span class="rating-text">${designer.rating} (${designer.reviews} reviews)</span>
+          </div>
+          <div class="designer-card-buttons">
+            <button class="chat-btn" onclick="chatWithDesigner('${designer.name}')">
+              <i class="fas fa-comments"></i> Chat
+            </button>
+            <button class="select-btn" onclick="selectDesigner(${designer.id}, '${designer.name}')">
+              <i class="fas fa-check"></i> Select
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Select designer and show form
+    function selectDesigner(id, name) {
+      selectedDesigner = {id, name};
+      document.getElementById('designersSection').style.display = 'none';
+      document.getElementById('orderFormSection').classList.add('active');
+      document.getElementById('selectedDesignerName').textContent = name;
+      currentStep = 1;
+      showStep(1);
+      window.scrollTo(0, 0);
+    }
+
+    // Back to designers
+    function backToDesigners() {
+      document.getElementById('orderFormSection').classList.remove('active');
+      document.getElementById('designersSection').style.display = 'block';
+      currentStep = 1;
+      window.scrollTo(0, 0);
+    }
+
+    // Show specific step
+    function showStep(step) {
+      // Hide all steps
+      for (let i = 1; i <= totalSteps; i++) {
+        document.getElementById(`step${i}`).classList.remove('active');
+      }
+      
+      // Show current step
+      document.getElementById(`step${step}`).classList.add('active');
+
+      // Update progress indicators
+      updateProgressSteps(step);
+
+      // Update button visibility
+      const nextBtn = document.getElementById('nextBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      if (step === totalSteps) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'block';
+      } else {
+        nextBtn.style.display = 'block';
+        submitBtn.style.display = 'none';
+      }
+
+      // Hide previous button on first step
+      const previousBtn = document.querySelector('.btn-back');
+      previousBtn.style.display = step === 1 ? 'none' : 'block';
+
+      window.scrollTo(0, 0);
+    }
+
+    // Update progress steps
+    function updateProgressSteps(activeStep) {
+      const steps = document.querySelectorAll('.step');
+      steps.forEach((step, index) => {
+        if (index + 1 <= activeStep) {
+          step.classList.add('active');
+        } else {
+          step.classList.remove('active');
+        }
+      });
+    }
+
+    // Validate current step
+    function validateStep(step) {
+      let isValid = true;
+      
+      if (step === 1) {
+        const fullName = document.getElementById('fullName').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        
+        if (!fullName || !email || !phone || !address) {
+          alert('Please fill in all required fields');
+          isValid = false;
+        }
+      } else if (step === 2) {
+        const height = document.getElementById('height').value.trim();
+        const shoulder = document.getElementById('shoulderWidth').value.trim();
+        const bust = document.getElementById('bust').value.trim();
+        const waist = document.getElementById('waist').value.trim();
+        const hip = document.getElementById('hip').value.trim();
+        const sleeve = document.getElementById('sleeveLengths').value.trim();
+        
+        if (!height || !shoulder || !bust || !waist || !hip || !sleeve) {
+          alert('Please fill in all measurements');
+          isValid = false;
+        }
+      } else if (step === 3) {
+        const style = document.getElementById('style').value;
+        const color = document.getElementById('selectedColor').value;
+        const fabric = document.getElementById('fabricType').value;
+        
+        if (!style || !color || !fabric) {
+          alert('Please select style, color, and fabric type');
+          isValid = false;
+        }
+      } else if (step === 4) {
+        const occasion = document.getElementById('occasion').value.trim();
+        const budget = document.getElementById('budget').value;
+        const notes = document.getElementById('additionalNotes').value.trim();
+        
+        if (!occasion || !budget || !notes) {
+          alert('Please fill in all required fields');
+          isValid = false;
+        }
+      }
+      
+      return isValid;
+    }
+
+    // Save step data
+    function saveStepData(step) {
+      if (step === 1) {
+        formData.fullName = document.getElementById('fullName').value;
+        formData.email = document.getElementById('email').value;
+        formData.phone = document.getElementById('phone').value;
+        formData.address = document.getElementById('address').value;
+        formData.specialRequests = document.getElementById('specialRequests').value;
+      } else if (step === 2) {
+        formData.height = document.getElementById('height').value;
+        formData.shoulderWidth = document.getElementById('shoulderWidth').value;
+        formData.bust = document.getElementById('bust').value;
+        formData.waist = document.getElementById('waist').value;
+        formData.hip = document.getElementById('hip').value;
+        formData.sleeveLengths = document.getElementById('sleeveLengths').value;
+      } else if (step === 3) {
+        formData.style = document.getElementById('style').value;
+        formData.color = document.getElementById('selectedColor').value;
+        formData.fabric = document.getElementById('fabricType').value;
+        formData.embellishments = document.getElementById('selectedEmbellishments').value;
+      } else if (step === 4) {
+        formData.occasion = document.getElementById('occasion').value;
+        formData.budget = document.getElementById('budget').value;
+        formData.additionalNotes = document.getElementById('additionalNotes').value;
+      }
+    }
+
+    // Next step
+    function nextStep() {
+      if (!validateStep(currentStep)) {
+        return;
+      }
+
+      saveStepData(currentStep);
+
+      if (currentStep < totalSteps) {
+        currentStep++;
+        showStep(currentStep);
+      }
+    }
+
+    // Previous step
+    function previousStep() {
+      if (currentStep > 1) {
+        saveStepData(currentStep);
+        currentStep--;
+        showStep(currentStep);
+      }
+    }
+
+    // Select color
+    function selectColor(button, colorName) {
+      // Remove previous selection
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        btn.classList.remove('selected');
+      });
+      
+      // Add selection to clicked button
+      button.classList.add('selected');
+      document.getElementById('selectedColor').value = colorName;
+    }
+
+    // Toggle embellishment
+    function toggleEmbellishment(button, embellishmentName) {
+      button.classList.toggle('selected');
+      
+      // Get all selected embellishments
+      const selected = Array.from(document.querySelectorAll('.embellishment-btn.selected'))
+        .map(btn => btn.textContent)
+        .join(', ');
+      
+      document.getElementById('selectedEmbellishments').value = selected;
+    }
+
+    // Submit order
+    function submitOrder() {
+      if (!validateStep(currentStep)) {
+        return;
+      }
+
+      saveStepData(currentStep);
+
+      // Create summary
+      let summary = `
+ORDER SUMMARY
+=============
+
+Designer: ${selectedDesigner.name}
+
+CONTACT INFORMATION:
+- Name: ${formData.fullName}
+- Email: ${formData.email}
+- Phone: ${formData.phone}
+- Address: ${formData.address}
+
+MEASUREMENTS:
+- Height: ${formData.height}
+- Shoulder Width: ${formData.shoulderWidth}
+- Bust: ${formData.bust}
+- Waist: ${formData.waist}
+- Hip: ${formData.hip}
+- Sleeve Length: ${formData.sleeveLengths}
+
+DESIGN PREFERENCES:
+- Style: ${formData.style}
+- Primary Color: ${formData.color}
+- Fabric Type: ${formData.fabric}
+- Embellishments: ${formData.embellishments || 'None'}
+
+ADDITIONAL DETAILS:
+- Occasion: ${formData.occasion}
+- Budget Range: ${formData.budget}
+- Notes: ${formData.additionalNotes}
+
+Thank you! Your order has been submitted. The designer will contact you soon.
+      `;
+
+      alert(summary);
+      
+      // Reset and go back to designers
+      currentStep = 1;
+      document.getElementById('orderFormSection').classList.remove('active');
+      document.getElementById('designersSection').style.display = 'block';
+      document.getElementById('selectedDesignerName').textContent = '-';
+      formData = {};
+      window.scrollTo(0, 0);
+    }
+
+    // Chat with designer
+    function chatWithDesigner(name) {
+      alert(`Opening chat with ${name}...\n\nThis would open a chat window with the designer.`);
+    }
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+  <script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyDw5tB7-nh5iQb7Tez2VKON9pO2DdeMGuc",
+    authDomain: "alreem-abaya.firebaseapp.com",
+    projectId: "alreem-abaya",
+    storageBucket: "alreem-abaya.firebasestorage.app",
+    messagingSenderId: "469685262063",
+    appId: "1:469685262063:web:d6725d03e71c4802aa6d1a",
+    measurementId: "G-T1DNL9WMD7"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const analytics = getAnalytics(app);
+</script>
+</body>
+</html>

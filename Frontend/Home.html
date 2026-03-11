@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<head>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+    rel="stylesheet"
+  />
+  <title>Alreem abaya</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+</head>
+<body id="top">
+
+  <!-- Header Section -->
+  <div class="header">
+    <img class="logo" src="images/logo.png" />
+    <div class="header-links">
+      <a href="#top">Home</a>
+      <a href="browse.html">Browse Collections</a>
+      <a href="custom-order.html">Custom Order</a>
+      <a href="#about-us">About Us</a>
+      <a href="signin.html" class="btn">Sign in</a>
+    </div>
+  </div>
+
+  <!-- Main Content Section -->
+  <div class="main-content">
+    <div class="main-content-left-section">
+      <h1>Welcome to Alreem Abaya</h1>
+      <h2>Elegant Abaya Collection</h2>
+      <p>
+        Discover unique abayas from renowned designers. Experience personalized
+        shopping and custom orders.
+      </p>
+      <div class="main-content-search">
+        <input placeholder="Start typing..." />
+        <button class="btn">Search</button>
+      </div>
+    </div>
+    <div class="main-content-abaya-girl">
+      <img src="images/abaya girl.png" />
+    </div>
+  </div>
+
+  <div class="slider">
+  <div class="slides">
+    <img src="images/slider1.jpeg" alt="">
+    <img src="images/slider2.jpeg" alt="">
+    <img src="images/slider3.jpeg" alt="">
+  </div>
+</div>
+
+
+  <!-- Features Section -->
+  <div class="features">
+    <div class="feature-card">
+      <i class="fas fa-star"></i>
+      <h3>Premium Quality</h3>
+      <p>Handpicked designs from renowned designers using the finest fabrics</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-user"></i>
+      <h3>Designer Profiles</h3>
+      <p>Connect directly with designers and explore their unique collections</p>
+    </div>
+    <div class="feature-card">
+      <i class="fas fa-palette"></i>
+      <h3>Custom Orders</h3>
+      <p>Personalize your abaya with custom sizes, colors, and embellishments</p>
+    </div>
+  </div>
+      
+  <!-- Trending Abayas -->
+  <div class="trending-content" id="trending-card" >
+    <span>Trending</span>
+    <div class="trending-header">
+      <h1>Popular Abayas</h1>
+      <a href="browse.html"><button class="btn">View All</button></a>
+    </div>
+    <div class="carousel-container">
+      <button class="arrow left-arrow" id="leftArrow">&lt;</button>
+      <div class="carousel">
+        <div class="trending-card">
+          <div class="card">
+            <img src="images/abaya1.jpg" />
+            <div class="card-info">
+              <div class="card-name">
+                <p>Asma noor Designer</p>
+                <h3>Classic Black Abaya</h3>
+              </div>
+              <a>
+                <img src="images/online shop.png" />
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <img src="images/abaya2.jpg" />
+            <div class="card-info">
+              <div class="card-name">
+                <p>Fay ahmed Designer</p>
+                <h3>Classic Black Abaya</h3>
+              </div>
+              <a>
+                <img src="images/online shop.png" />
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <img src="images/abaya3.jpg" />
+            <div class="card-info">
+              <div class="card-name">
+                <p>Abeer idres Designer</p>
+                <h3>Classic Black Abaya</h3>
+              </div>
+              <a>
+                <img src="images/online shop.png" />
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <img src="images/abaya4.jpg" />
+            <div class="card-info">
+              <div class="card-name">
+                <p>Nada hassen Designer</p>
+                <h3>Classic Black Abaya</h3>
+              </div>
+              <a>
+                <img src="images/online shop.png" />
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <img src="images/abaya5.jpg" />
+            <div class="card-info">
+              <div class="card-name">
+                <p>Rurinoo Designer</p>
+                <h3>Classic Black Abaya</h3>
+              </div>
+              <a>
+                <img src="images/online shop.png" />
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="arrow right-arrow" id="rightArrow">&gt;</button>
+    </div>
+  </div>
+  <div class="about-us" id="about-us">
+    <div class="about-content">
+      <h3>About Us</h3>
+      <p>
+        At Alreem Abaya, we are dedicated to providing elegant and high-quality
+        abayas that celebrate tradition and style. Our mission is to connect
+        customers with talented designers, offering a unique shopping experience
+        that combines fashion with cultural heritage.
+      </p>
+      <p>
+        Founded with a passion for preserving and modernizing traditional attire,
+        Alreem Abaya brings together the finest craftsmanship and contemporary
+        design. We believe that every woman deserves to feel confident and
+        beautiful in her cultural garments, which is why we curate collections
+        from renowned designers who share our vision.
+      </p>
+      <p>
+        Explore our platform to discover unique pieces, customize your perfect
+        abaya, and connect with designers who pour their heart into every creation.
+        Join us in celebrating the timeless elegance of abayas.
+      </p>
+    </div>
+    <div class="about-image">
+      <img src="images/logo.png" alt="Alreem Abaya Logo" />
+    </div>
+  </div>
+
+
+  <style>
+    body {
+  margin: 0;
+  font-family: "Roboto", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: weight;
+  font-style: normal;
+  font-variation-settings: "wdth" 100;
+}
+
+.header {
+  background-color: #dbc2fa;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 40px;
+}
+
+.logo {
+  width: 100px;
+}
+
+.header-links a {
+  color: #802de3;
+  padding: 5px 15px;
+  text-decoration: none;
+  border-radius: 15px;
+}
+
+.header-links a:hover {
+  background-color: #a971ec;
+}
+
+.btn {
+  background-color: #802de3;
+  color: #ffffff;
+  border: none;
+  padding: 5px 15px;
+  border-radius: 15px;
+}
+
+.btn:hover {
+  background-color: #a971ec;
+}
+
+.main-content {
+  background-color: #802de3;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 15px;
+  border-radius: 15px;
+
+}
+
+.main-content-left-section {
+  width: 500px;
+  margin: 60px;
+}
+
+.main-content-search input {
+  border-radius: 50px;
+  border: none;
+  outline: none;
+  height: 30px;
+  padding: 0 10px;
+}
+
+.main-content-search button {
+  position: absolute;
+  right: 1170px;
+  height: 30px;
+}
+
+.main-content-abaya-girl img {
+  width: 300px;
+}
+
+.slider {
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+}
+
+.slides {
+  display: flex;
+  width: 400%;
+  animation: slide 16s infinite;
+}
+
+.slides img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+}
+
+/* Animation */
+@keyframes slide {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-100%); }
+  50%  { transform: translateX(-200%); }
+  75%  { transform: translateX(-300%); }
+  100% { transform: translateX(0); }
+}
+
+
+.features {
+  background-color: #dbc2fa;
+  padding: 40px 25px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  text-align: center;
+  color: #030006;
+    transition: transform 0.3s ease;
+
+}
+
+.feature-card {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.feature-card i {
+  font-size: 2em;
+  color: #802de3;
+  margin-bottom: 10px;
+}
+
+.feature-card h3 {
+  margin: 10px 0;
+  font-size: 1.2em;
+}
+
+.feature-card p {
+  font-size: 0.9em;
+  line-height: 1.5;
+}
+.feature-card:hover {
+  transform: translateY(-10px);
+}
+
+.trending-content {
+  padding: 25px 15px;
+  background-color: #dbc2fa;
+}
+
+.trending-content span {
+  color: #802de3;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+
+.trending-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.trending-header h1 {
+  margin-top: 0;
+}
+
+.trending-card {
+  display: flex;
+  gap: 12px;
+  transition: transform 0.5s ease;
+}
+
+.carousel-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.carousel {
+  display: flex;
+  overflow: hidden;
+  width: 100%;
+}
+
+.arrow {
+  background-color: #802de3;
+  color: white;
+  border: none;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 50%;
+  font-size: 18px;
+  position: absolute;
+  z-index: 1;
+  transition: background-color 0.3s;
+}
+
+.arrow:hover {
+  background-color: #a971ec;
+}
+
+.left-arrow {
+  left: 10px;
+}
+
+.right-arrow {
+  right: 10px;
+}
+.card {
+  width: 300px;
+  background-color: #EEEEEE;
+  border-radius: 20px;
+  margin: 15px;
+  overflow: hidden; /* important for image zoom */
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+}
+
+.card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Main image */
+.card img {
+  width: 100%;
+  transition: transform 0.4s ease;
+}
+
+/* Image zoom effect */
+.card:hover img {
+  transform: scale(1.08);
+}
+
+/* Card content */
+.card-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+}
+
+/* Small profile image */
+.card-info img {
+  width: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+/* Small image slight pop */
+.card-info img:hover {
+  transform: scale(1.1);
+}
+
+
+.about-us {
+  background-color: #dbc2fa;
+  padding: 40px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  color: #030006;
+}
+
+.about-content {
+  flex: 1;
+  text-align: left;
+}
+
+.about-content h3 {
+  font-size: 2em;
+  margin-bottom: 20px;
+  color: #802de3;
+}
+
+.about-content p {
+  margin-bottom: 15px;
+  line-height: 1.6;
+  font-size: 1em;
+}
+
+.about-image {
+  flex: 0 0 200px;
+  text-align: center;
+}
+
+.about-image img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.footer {
+  background-color: #dbc2fa;
+  background-position: 50px;
+  color: #802de3;
+  align-items: center;
+  text-align: center;
+  padding: 40px 25px;
+  margin-top: 20px;
+}
+
+  </style>
+  <script>
+    // Carousel functionality
+    const carousel = document.querySelector('.carousel');
+    const trendingCard = document.querySelector('.trending-card');
+    const leftArrow = document.getElementById('leftArrow');
+    const rightArrow = document.getElementById('rightArrow');
+
+    let currentIndex = 0;
+    const totalCards = document.querySelectorAll('.card').length;
+    const cardsPerView = 3; // Show 3 cards at a time
+    const cardWidth = 300 + 12; // card width + gap
+
+    leftArrow.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        updateCarousel();
+      }
+    });
+
+    rightArrow.addEventListener('click', () => {
+      if (currentIndex < totalCards - cardsPerView) {
+        currentIndex++;
+        updateCarousel();
+      }
+    });
+
+    function updateCarousel() {
+      const translateX = -currentIndex * cardWidth;
+      trendingCard.style.transform = `translateX(${translateX}px)`;
+    }
+  </script>
+  <script>
+  const API_BASE = "http://localhost:5000";
+
+  async function loadAbayas() {
+    try {
+      const res = await fetch(`${API_BASE}/api/abayas`);
+      const abayas = await res.json();
+
+      const container = document.getElementById("trendingCard");
+      container.innerHTML = ""; // clear old cards
+
+      abayas.forEach((a) => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        // If you don't have images in DB yet, we use a default image:
+        const imgSrc = "images/abaya1.jpg";
+
+        card.innerHTML = `
+          <img src="${imgSrc}" alt="${a.abaya_name}" />
+          <div class="card-info">
+            <div class="card-name">
+              <p>Designer ID: ${a.designer_id}</p>
+              <h3>${a.abaya_name}</h3>
+              <p>${a.fabric_type} • RM ${a.price}</p>
+            </div>
+            <a href="#">
+              <img src="images/online shop.png" alt="shop" />
+            </a>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+    } catch (err) {
+      console.error("Failed to load abayas:", err);
+      alert("Could not load abayas. Make sure backend is running.");
+    }
+  }
+
+  // Load when page opens
+  loadAbayas();
+</script>
+</body>

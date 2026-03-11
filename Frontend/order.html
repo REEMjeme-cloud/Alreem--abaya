@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Abaya Order</title>
+
+<style>
+    body{
+        margin:0;
+        height:100vh;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        background: linear-gradient(135deg, #6a0dad, #b57edc);
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .form-card{
+        background:white;
+        padding:35px 40px;
+        border-radius:18px;
+        width:320px;
+        text-align:center;
+        box-shadow:0 15px 35px rgba(0,0,0,0.2);
+        animation:fadeIn 0.6s ease;
+    }
+
+    h2{
+        margin-bottom:20px;
+        color:#6a0dad;
+    }
+
+    input, select{
+        width:100%;
+        padding:12px;
+        margin:8px 0;
+        border-radius:10px;
+        border:1px solid #ddd;
+        outline:none;
+        transition:0.25s;
+        font-size:14px;
+        box-sizing: border-box;
+    }
+
+    input:focus, select:focus{
+        border-color:#8a2be2;
+        box-shadow:0 0 6px rgba(138,43,226,0.4);
+    }
+
+    button{
+        width:100%;
+        padding:12px;
+        margin-top:15px;
+        border:none;
+        border-radius:12px;
+        background:#8a2be2;
+        color:white;
+        font-size:15px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    button:hover{
+        background:#5a0db2;
+        transform:translateY(-2px);
+        box-shadow:0 8px 18px rgba(0,0,0,0.25);
+    }
+
+    #msg{
+        margin-top:12px;
+        color:#6a0dad;
+        font-weight:bold;
+    }
+
+    @keyframes fadeIn{
+        from{opacity:0; transform:translateY(20px);}
+        to{opacity:1; transform:translateY(0);}
+    }
+</style>
+</head>
+
+<body>
+
+<div class="form-card">
+    <h2>Abaya Order Form</h2>
+
+    <input type="text" id="name" placeholder="Customer Name" readonly>
+    <input type="number" id="abaya_id" placeholder="Abaya ID" readonly>
+    <input type="text" id="size" placeholder="Size">
+    <input type="text" id="color" placeholder="Color">
+
+    <select id="order_type">
+        <option value="ready-made">Ready-made</option>
+        <option value="custom">Custom</option>
+    </select>
+
+    <button id="submitOrderBtn">Submit Order</button>
+
+    <p id="msg"></p>
+</div>
+
+<script>
+function getQueryParam(param) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(param);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const userEmail = localStorage.getItem("userEmail");
+    const abayaId = getQueryParam("id");
+
+    if (userEmail) {
+        document.getElementById("name").value = userEmail;
+    }
+
+    if (abayaId) {
+        document.getElementById("abaya_id").value = abayaId;
+    }
+
+    document.getElementById("submitOrderBtn").addEventListener("click", saveOrder);
+});
+
+async function saveOrder() {
+    const token = localStorage.getItem("token");
+    const abaya_id = document.getElementById("abaya_id").value;
+    const size = document.getElementById("size").value;
+    const color = document.getElementById("color").value;
+    const order_type = document.getElementById("order_type").value;
+    const msg = document.getElementById("msg");
+
+    if (!token) {
+        msg.textContent = "Please sign in first.";
+        return;
+    }
+
+    if (!abaya_id) {
+        msg.textContent = "No abaya selected.";
+        return;
+    }
+
+    try {
+        const response = await fetch("http://localhost:5000/api/orders", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                abaya_id,
+                order_type,
+                size,
+                color
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            msg.textContent = data.message || "Order saved successfully!";
+            // Redirect to payment page with order_id
+            setTimeout(() => {
+                window.location.href = `payment.html?order_id=${data.order_id}`;
+            }, 2000);
+        } else {
+            msg.textContent = data.error || "Failed to save order.";
+        }
+    } catch (error) {
+        console.error("Order error:", error);
+        msg.textContent = "Server error.";
+    }
+}
+</script>
+
+</body>
+</html>

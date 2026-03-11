@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
+        rel="stylesheet"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        
+    <title>Sign In - Alreem Abaya</title>
+     
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background: url('images/sign1.jpeg') no-repeat;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+.signin-container {
+      background:#dbc2faaa;
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      width: 300px;
+      color: white;
+      text-align: center;
+    }
+
+    .signin-container h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8em;
+      text-shadow: 0 0 10px #802de3;
+    }
+
+    .signin-container .input-group {
+      position: relative;
+      margin-bottom: 15px;
+    }
+
+    .signin-container .input-group i {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      transform: translateY(-50%);
+      color: #ccc;
+      font-size: 1.2em;
+    }
+
+    .signin-container input {
+      width: 100%;
+      padding: 10px 10px 10px 45px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #040107;
+      outline: none;
+      font-size: 1em;
+      box-sizing: border-box;
+    }
+
+    .signin-container input:focus {
+      box-shadow: 0 0 10px #802de3;
+    }
+
+    .signin-container input::placeholder {
+      color: #ccc;
+    }
+
+    .signin-container button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      background: #802de3;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1em;
+      transition: 0.3s ease, transform 0.2s ease;
+    }
+
+    .signin-container button:hover {
+      background: #a971ec;
+      transform: scale(1.05);
+    }
+
+    .signin-container .link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+
+    .signin-container .link a {
+      color: #eee;
+      text-decoration: underline;
+    }
+
+    .signin-container .link a:hover {
+      color:#802de3;
+      text-decoration: underline;
+    }
+    </style>
+</head>
+
+<body>
+    <div class="signin-container">
+    <h2>Sign In</h2>
+    <form id="signinForm">
+      
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="email" placeholder="Email" required />
+      </div>
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="password" placeholder="Password" required />
+      </div>
+     
+      <button type="submit">Login</button>
+      <div class="link">
+        Don't have an account? <a href="signup.html">Sign up</a>
+      </div>
+    </form>
+  </div>
+     
+<script>
+document.getElementById("signinForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    const response = await fetch("http://localhost:5000/api/users/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+    console.log("Login response:", data);
+
+    if (response.ok && data.user && data.user.role) {
+      const role = data.user.role.trim().toLowerCase();
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("userRole", role);
+      localStorage.setItem("userEmail", data.user.email);
+      localStorage.setItem("userId", data.user.user_id);
+
+      if (role === "designer") {
+        window.location.href = "designer-dashboard.html";
+      } else {
+        window.location.href = "Home.html";
+      }
+    } else {
+      alert(data.error || data.message || "Login failed");
+    }
+  } catch (error) {
+    console.error(error);
+    alert("Server error");
+  }
+});
+</script>
+
+</body>
+</html>
