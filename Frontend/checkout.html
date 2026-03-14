@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Orders - Alreem Abaya</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .checkout-container {
+            max-width: 800px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        .order-card {
+            background: #fff;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .order-card h4 {
+            margin: 0 0 10px 0;
+            color: #802de3;
+        }
+
+        .order-card p {
+            margin: 4px 0;
+            color: #030006;
+            font-size: 0.95em;
+        }
+
+        /* new cart styles */
+        .cart-grid {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .cart-items {
+            flex: 2;
+        }
+        .cart-summary {
+            flex: 1;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+        .item-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 0;
+        }
+        .item-row img {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            object-fit: cover;
+        }
+        .item-info {
+            flex: 1;
+        }
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .qty-controls button {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #802de3;
+            background: white;
+            color: #802de3;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+        }
+    
+
+        .empty-msg {
+            text-align: center;
+            font-size: 1.2em;
+            color: #802de3;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+        <img class="logo" src="images/logo.png" />
+        <div class="header-links">
+            <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+        </div>
+        <div class="cart-icon">
+            <a href="checkout.html" title="View Orders">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cartCount">0</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="checkout-container">
+        <p style="margin-bottom:20px;"><a href="browse.html" style="text-decoration:none;color:#802de3;"><i class="fas fa-arrow-left"></i> Continue Shopping</a></p>
+        <h2>Shopping Cart</h2>
+        <div class="cart-grid">
+            <div class="cart-items" id="ordersList"></div>
+            <div class="cart-summary">
+                <h3>Order Summary</h3>
+                <p>Subtotal: <span id="subtotal">0.00</span> SAR</p>
+                <p>Shipping: FREE</p>
+                <p>VAT (15%): <span id="vat">0.00</span> SAR</p>
+                <hr />
+                <p><strong>Total: <span id="total">0.00</span> SAR</strong></p>
+                <button id="checkoutBtn" class="btn">Proceed to Checkout</button>
+                <button id="continueBtn" class="btn" style="background:#f0e6ff;color:#802de3;margin-top:10px;">Continue Shopping</button>
+                <p style="font-size:0.85em; color:#666; margin-top:20px;">Free shipping on orders over 500 SAR</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCart() {
+            return JSON.parse(localStorage.getItem('cart') || '[]');
+        }
+        function saveCart(cart) {
+            localStorage.setItem('cart', JSON.stringify(cart));
+        }
+        function updateCartCount() {
+            const cart = getCart();
+            const count = cart.reduce((sum, i) => sum + (i.quantity||0), 0);
+            const el = document.getElementById('cartCount');
+            if (el) el.textContent = count;
+        }
+        function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById('ordersList');
+            if (!cart || cart.length === 0) {
+                container.innerHTML = '<p class="empty-msg">Your cart is empty.</p>';
+                updateSummary(0);
+                return;
+            }
+            let subtotal = 0;
+            container.innerHTML = '';
+            cart.forEach((item,index) => {
+                subtotal += item.price * item.quantity;
+                container.innerHTML += `
+                    <div class="item-row">
+                        <img src="${item.image}" />
+                        <div class="item-info">
+                            <h4>${item.abaya_name}</h4>
+                            <p>Designer: ${item.designer_id}</p>
+                            <p>Size: ${item.size} &nbsp; Color: ${item.color}</p>
+                        </div>
+                        <div class="qty-controls">
+                            <button onclick="changeQty(${index}, -1)">-</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="changeQty(${index}, 1)">+</button>
+                        </div>
+                        <p>${(item.price*item.quantity).toFixed(2)} SAR</p>
+                        <button class="remove-btn" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+            });
+            updateSummary(subtotal);
+        }
+        function changeQty(idx, delta) {
+            const cart = getCart();
+            cart[idx].quantity += delta;
+            if (cart[idx].quantity < 1) cart.splice(idx,1);
+            saveCart(cart);
+            renderCart();
+            updateCartCount();
+        }
+        function removeItem(idx) {
+            const cart = getCart();
+            cart.splice(idx,1);
+            saveCart(cart);
+            renderCart();
+            updateCartCount();
+        }
+        function updateSummary(subtotal) {
+            document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+            const vat = subtotal * 0.15;
+            document.getElementById('vat').textContent = vat.toFixed(2);
+            document.getElementById('total').textContent = (subtotal + vat).toFixed(2);
+        }
+        async function proceedToCheckout() {
+            const cart = getCart();
+            if (!cart || cart.length === 0) return;
+            // simply navigate to payment page where shipping/payment will be handled
+            let total = cart.reduce((sum,item)=>sum + item.price*item.quantity, 0);
+            window.location.href = `payment.html?amount=${total.toFixed(2)}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateCartCount();
+            renderCart();
+            document.getElementById('checkoutBtn').addEventListener('click', proceedToCheckout);
+            document.getElementById('continueBtn').addEventListener('click', () => { window.location.href='browse.html'; });
+        });
+    </script>
+</body>
+</html>

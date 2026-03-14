@@ -16,6 +16,15 @@
   <div class="header">
     <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
     <img class="logo" src="images/logo.png" />
+    <div class="header-links">
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    </div>
+    <!-- cart icon with order count -->
+    <div class="cart-icon">
+      <a href="checkout.html" title="View Orders">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
     </div>
   </div>
 
@@ -48,8 +57,8 @@
           <option>Gray</option>
         </select>
       </div>
-     <button class="btn add-to-cart" id="orderBtn">Place Order</button>
-<button class="btn buy-now" id="customOrderBtn">Custom Order</button>
+     <button class="btn add-to-cart" id="addCartBtn">Add to Cart</button>
+<button class="btn buy-now" id="viewDesignerBtn">View Designer</button>
     </div>
   </div>
 
@@ -195,7 +204,9 @@ async function loadProduct() {
     : "images/abaya1.jpg";
 
     document.getElementById("product-title").textContent = product.abaya_name;
-    document.getElementById("designer").textContent = `Designer ID: ${product.designer_id}`;
+    const designerEl = document.getElementById("designer");
+    designerEl.textContent = `Designer: ${product.designer_name}`;
+    designerEl.dataset.id = product.designer_id;
     document.getElementById("price").textContent = `RM ${product.price}`;
     document.getElementById("description").textContent =
       product.description || "No description available.";
@@ -222,6 +233,35 @@ function viewImage(imageSrc) {
 
 function view3D(abayaId) {
   alert("3D view for abaya ID " + abayaId + " - can be connected later");
+}
+
+// cart helper functions
+function getCart() {
+  return JSON.parse(localStorage.getItem('cart') || '[]');
+}
+function saveCart(cart) {
+  localStorage.setItem('cart', JSON.stringify(cart));
+}
+function updateCartCount() {
+  const cart = getCart();
+  const count = cart.reduce((sum, i) => sum + (i.quantity || 0), 0);
+  const el = document.getElementById('cartCount');
+  if (el) el.textContent = count;
+}
+function addToCart(item) {
+  const cart = getCart();
+  const existing = cart.find(i => i.abaya_id == item.abaya_id && i.size == item.size && i.color == item.color);
+  if (existing) {
+    existing.quantity += item.quantity;
+  } else {
+    cart.push(item);
+  }
+  saveCart(cart);
+  updateCartCount();
+  alert('Added to cart');
+}
+function goToDesigner(designerId) {
+  window.location.href = `designer-profile.html?id=${designerId}`;
 }
 
 
@@ -285,15 +325,31 @@ async function placeOrder(orderType) {
 document.addEventListener("DOMContentLoaded", function () {
   loadProduct();
 
-  document.getElementById("orderBtn").addEventListener("click", function () {
-    placeOrder("ready-made");
+  document.getElementById("addCartBtn").addEventListener("click", function () {
+    // gather current product info and options
+    const abayaId = getQueryParam("id");
+    const size = document.getElementById("size").value;
+    const color = document.getElementById("color").value;
+    const name = document.getElementById("product-title").textContent;
+    const priceText = document.getElementById("price").textContent.replace(/[^0-9.]/g, "");
+    const price = parseFloat(priceText) || 0;
+    const designer = document.getElementById("designer").textContent.replace(/^Designer:?\s*/i, "");
+    const image = document.getElementById("main-image").src;
+    addToCart({ abaya_id: abayaId, size, color, quantity: 1, abaya_name: name, price, designer_id: designer, image });
   });
 
-  document.getElementById("customOrderBtn").addEventListener("click", function () {
-    placeOrder("custom");
+  document.getElementById("viewDesignerBtn").addEventListener("click", function () {
+    const designerEl = document.getElementById("designer");
+    const designerId2 = designerEl.dataset.id || designerEl.textContent.replace(/^Designer:?\s*/i, "");
+    goToDesigner(designerId2);
   });
+
+  // update cart badge on load
+  updateCartCount();
 });
 </script>
+
+
 
 </body>
 </html>

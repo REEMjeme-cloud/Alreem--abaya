@@ -126,28 +126,72 @@ router.get("/", (req, res) => {
   });
 });
 
+router.get("/my/list", verifyToken, isDesigner, (req, res) => {
+  const user_id = req.user.user_id;
+
+  const profileSql = "SELECT designer_id FROM designer_profiles WHERE user_id = ?";
+
+  db.query(profileSql, [user_id], (profileErr, profileResults) => {
+    if (profileErr) {
+      console.error("Designer profile lookup error:", profileErr);
+      return res.status(500).json({ error: profileErr.message });
+    }
+
+    if (profileResults.length === 0) {
+      return res.status(404).json({ error: "Designer profile not found" });
+    }
+
+    const designer_id = profileResults[0].designer_id;
+
+    const sql = `
+      SELECT *
+      FROM abayas
+      WHERE designer_id = ?
+      ORDER BY created_at DESC
+    `;
+
+    db.query(sql, [designer_id], (err, results) => {
+      if (err) {
+        console.error("Get my abayas error:", err);
+        return res.status(500).json({ error: err.message });
+      }
+
+      res.json(results);
+    });
+  });
+});
+
 // GET SINGLE ABAYA
 router.get("/:id", (req, res) => {
-  db.query(
-    "SELECT * FROM abayas WHERE abaya_id = ?",
-    [req.params.id],
-    (err, results) => {
-      if (err) {
-        return res.status(500).json({ error: "Database error" });
-      }
 
-      if (results.length === 0) {
-        return res.status(404).json({ error: "Abaya not found" });
-      }
+  const sql = `
+    SELECT a.*, u.name AS designer_name
+    FROM abayas a
+    JOIN designer_profiles dp ON a.designer_id = dp.designer_id
+    JOIN users u ON dp.user_id = u.user_id
+    WHERE a.abaya_id = ?
+  `;
 
-      res.json(results[0]);
+  db.query(sql, [req.params.id], (err, results) => {
+
+    if (err) {
+      console.error("Get abaya error:", err);
+      return res.status(500).json({ error: "Database error" });
     }
-  );
+
+    if (results.length === 0) {
+      return res.status(404).json({ error: "Abaya not found" });
+    }
+
+    res.json(results[0]);
+
+  });
+
 });
 
 // UPDATE ABAYA
 router.put("/:id", verifyToken, isDesigner, (req, res) => {
-  const { designer_id, abaya_name, fabric_type, price, description } = req.body;
+  const {abaya_name, fabric_type, price, description } = req.body;
 
   if (!designer_id || !abaya_name || !fabric_type || !price || !description) {
     return res.status(400).json({ error: "Missing required fields" });
@@ -165,13 +209,13 @@ router.put("/:id", verifyToken, isDesigner, (req, res) => {
 
     const sql = `
       UPDATE abayas
-      SET designer_id=?, abaya_name=?, fabric_type=?, price=?, description=?, updated_at=NOW()
+      SET abaya_name=?, fabric_type=?, price=?, description=?, updated_at=NOW()
       WHERE abaya_id=?
     `;
 
     db.query(
       sql,
-      [designer_id, abaya_name, fabric_type, price, description, req.params.id],
+      [abaya_name, fabric_type, price, description, req.params.id],
       (err) => {
         if (err) {
           return res.status(500).json({ error: "Database error" });

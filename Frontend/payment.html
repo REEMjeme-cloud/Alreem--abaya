@@ -8,11 +8,11 @@
     <style>
         body {
             margin: 0;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
-            background: linear-gradient(135deg, #6a0dad, #b57edc);
+            background: #f3e5f5; /* light purple */
             font-family: Arial, Helvetica, sans-serif;
         }
 
@@ -78,25 +78,43 @@
             from { opacity: 0; transform: translateY(-20px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* shipping/payment step styles */
+        .shipping-form input, .shipping-form select {
+            width: 100%; padding: 10px; margin: 8px 0; border:1px solid #ddd; border-radius:6px;
+        }
+        .shipping-form .row { display:flex; gap:10px; }
+        .shipping-form .row > div { flex:1; }
     </style>
 </head>
 <body>
+  <div class="checkout-steps" style="text-align:center; padding:20px;">
+    <h2 style="margin-bottom:5px;">Checkout</h2>
+    <p style="margin-top:0; font-size:1.1em;">Complete your purchase</p>
+    <div style="display:flex; justify-content:center; gap:40px; align-items:center;">
+      <div id="step1" style="width:30px;height:30px;border-radius:50%;background:#802de3;color:white;display:flex;align-items:center;justify-content:center;">1</div>
+      <div style="flex:1;height:4px;background:#ddd;"></div>
+      <div id="step2" style="width:30px;height:30px;border-radius:50%;background:#ddd;color:#802de3;display:flex;align-items:center;justify-content:center;">2</div>
+    </div>
+    <div style="display:flex; justify-content:center; gap:100px; padding-top:5px;">
+      <span>Shipping Details</span>
+      <span>Payment</span>
+    </div>
+  </div>
 
-<div class="payment-card">
-  <h2>Payment</h2>
-
-  <input type="text" id="order_id" placeholder="Order ID" readonly>
-  <input type="text" id="amount" placeholder="Amount" readonly>
-
-  <select id="payment_method">
-    <option value="card">Card</option>
-    <option value="online banking">Online Banking</option>
-    <option value="cash on delivery">Cash on Delivery</option>
-  </select>
-
-  <button id="payBtn">Pay Now</button>
-  <p id="msg"></p>
-</div>
+  <div class="checkout-container" style="max-width:900px; margin:auto; display:flex; gap:30px;">
+    <!-- shipping / payment forms will be inserted here -->
+    <div id="formArea" style="flex:2;"></div>
+    <div class="cart-summary" style="flex:1;">
+      <h3>Order Summary</h3>
+      <div id="summaryItems"></div>
+      <p>Subtotal: <span id="subtotal">0.00</span> SAR</p>
+      <p>Shipping: FREE</p>
+      <p>VAT (15%): <span id="vat">0.00</span> SAR</p>
+      <hr />
+      <p><strong>Total: <span id="total">0.00</span> SAR</strong></p>
+    </div>
+  </div>
 
 <script>
 function getQueryParam(param) {
@@ -152,6 +170,91 @@ async function makePayment() {
     msg.textContent = "Server error";
   }
 }
+
+
+// shared cart helpers
+function getCart(){return JSON.parse(localStorage.getItem('cart')||'[]');}
+function updateSummaryDisplay(){
+  const cart=getCart(); let sub=0;
+  const container=document.getElementById('summaryItems');
+  container.innerHTML='';
+  cart.forEach(item=>{
+    sub += item.price*item.quantity;
+    container.innerHTML += `<p>${item.abaya_name} (${item.size}/${item.color}) x${item.quantity} - ${ (item.price*item.quantity).toFixed(2) } SAR</p>`;
+  });
+  document.getElementById('subtotal').textContent=sub.toFixed(2);
+  const vat=sub*0.15;
+  document.getElementById('vat').textContent=vat.toFixed(2);
+  document.getElementById('total').textContent=(sub+vat).toFixed(2);
+}
+
+function showStep(step){
+  document.getElementById('step1').style.background = step===1 ? '#802de3':'#ddd';
+  document.getElementById('step2').style.background = step===2 ? '#802de3':'#ddd';
+  const formArea=document.getElementById('formArea');
+  if(step===1){
+    formArea.innerHTML = `
+      <div class="shipping-form">
+        <h3>Shipping Information</h3>
+        <div class="row"><div><input id="shipName" placeholder="Full Name *"/></div><div><input id="shipPhone" placeholder="Phone Number *"/></div></div>
+        <input id="shipEmail" placeholder="Email Address *"/>
+        <input id="shipStreet" placeholder="Street Address *"/>
+        <div class="row"><div><input id="shipCity" placeholder="City *"/></div><div><input id="shipDistrict" placeholder="District *"/></div><div><input id="shipPostal" placeholder="Postal Code"/></div></div>
+        <button id="continueBtn" class="btn">Continue to Payment</button>
+      </div>`;
+    document.getElementById('continueBtn').addEventListener('click', ()=>{
+      // ideally validate; skip for brevity
+      showStep(2);
+    });
+  } else {
+    formArea.innerHTML = `
+      <div class="payment-card">
+        <h3>Payment Method</h3>
+        <select id="payment_method">
+          <option value="card">Credit Card</option>
+          <option value="apple">Apple Pay</option>
+          <option value="stc">STC Pay</option>
+        </select>
+        <input id="cardNumber" placeholder="Card Number *" />
+        <input id="cardName" placeholder="Cardholder Name *" />
+        <div class="card-details"><input id="expDate" placeholder="MM/YY *" /><input id="cvv" placeholder="CVV *" /></div>
+        <button id="payBtn" class="btn">Pay ${getQueryParam('amount')||'0'} SAR</button>
+        <button id="backBtn" class="btn" style="background:#f0e6ff;color:#802de3;">Back</button>
+        <p id="msg"></p>
+      </div>`;
+    document.getElementById('backBtn').addEventListener('click', ()=>showStep(1));
+    document.getElementById('payBtn').addEventListener('click', finalizePayment);
+  }
+}
+
+async function finalizePayment(){
+  const token = localStorage.getItem('token');
+  if(!token){ alert('Sign in first'); window.location.href='signin.html'; return; }
+  // create orders from cart
+  const cart=getCart(); if(cart.length===0) return;
+  let total=0;
+  const orderRequests = cart.map(i=>{
+    total += i.price * i.quantity;
+    return fetch('http://localhost:5000/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
+      abaya_id:i.abaya_id,order_type:'ready-made',size:i.size,color:i.color
+    })}).then(r=>r.json());
+  });
+  const results = await Promise.all(orderRequests);
+  const firstOrder = results[0]||{};
+  // send payment
+  const payment_method = document.getElementById('payment_method').value;
+  const response = await fetch('http://localhost:5000/api/payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
+    order_id:firstOrder.order_id||'', amount:total, payment_method
+  })});
+  const data = await response.json();
+  const msg=document.getElementById('msg');
+  if(response.ok){ msg.textContent = data.message || 'Payment created'; localStorage.setItem('cart','[]'); }
+  else msg.textContent = data.error||'Payment failed';
+}
+
+function getQueryParam(param){const u=new URLSearchParams(window.location.search);return u.get(param);} 
+
+document.addEventListener('DOMContentLoaded',()=>{ updateSummaryDisplay(); showStep(1); });
 </script>
 
 </body>

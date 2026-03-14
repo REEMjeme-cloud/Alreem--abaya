@@ -197,6 +197,28 @@ body {
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+
+.cart-icon {
+  position: relative;
+  margin-left: 20px;
+}
+
+.cart-icon i {
+  font-size: 1.5em;
+  color: #802de3;
+}
+
+.cart-icon span {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  background: #e74c3c;
+  color: white;
+  font-size: 0.75em;
+  padding: 2px 6px;
+  border-radius: 50%;
+}
+
 .footer {
   background-color: #dbc2fa;
   background-position: 50px;

@@ -38,6 +38,9 @@
             <button class="btn-add" onclick="openUploadModal()">
                 <i class="fas fa-plus"></i> Add New Abaya
             </button>
+            <button class="btn-add" onclick="openProfileModal()">
+                <i class="fas fa-user"></i> Edit Profile
+            </button>
         </div>
 
         <!-- Abaya Grid -->
@@ -85,9 +88,9 @@
 
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Product Image URL</label>
+                        <label>Product Image </label>
 <input type="file" id="abayaImage" accept="image/*" required>                       
- <p class="help-text">Paste an image URL or leave empty to use a default image</p>
+ <p class="help-text">Upload an image from your computer</p>
                     </div>
                     <div class="form-group">
                         <label>3D Model File (.glb, .gltf, .obj)</label>
@@ -109,8 +112,59 @@
         </div>
     </div>
 
- <script>
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Profile</h2>
+                <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+            </div>
+            <form id="designerProfileForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="brand_name">Brand Name</label>
+                        <input type="text" id="brand_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="years_experience">Years of Experience</label>
+                        <input type="number" id="years_experience" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialty">Specialty</label>
+                        <input type="text" id="specialty" placeholder="e.g. Luxury Abayas" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="instagram">Instagram</label>
+                        <input type="text" id="instagram" placeholder="@username">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone Number</label>
+                        <input type="tel" id="phone" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="portfolio">About Your Designs</label>
+                    <textarea id="portfolio" rows="4" placeholder="Describe your design philosophy and experience"></textarea>
+                </div>
+                <div class="form-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
 const role = localStorage.getItem("userRole");
+let currentEditId = null;
 
 if (role !== "designer") {
   alert("Access denied. Designers only.");
@@ -119,6 +173,20 @@ if (role !== "designer") {
 
 window.addEventListener("DOMContentLoaded", function () {
   initializeDashboard();
+
+  const modelFileInput = document.getElementById("modelFile");
+  if (modelFileInput) {
+    modelFileInput.addEventListener("change", function () {
+      if (this.files && this.files[0]) {
+        console.log("3D Model selected:", this.files[0].name);
+      }
+    });
+  }
+
+  const profileForm = document.getElementById("designerProfileForm");
+  if (profileForm) {
+    profileForm.addEventListener("submit", saveDesignerProfile);
+  }
 });
 
 function initializeDashboard() {
@@ -136,8 +204,22 @@ async function loadAbayas() {
   const emptyState = document.getElementById("emptyState");
 
   try {
-    const response = await fetch("http://localhost:5000/api/abayas");
+   const token = localStorage.getItem("token");
+
+const response = await fetch("http://localhost:5000/api/abayas/my/list", {
+  headers: {
+    "Authorization": `Bearer ${token}`
+  }
+});
+
     const abayas = await response.json();
+    
+    if (!response.ok) {
+      console.error(abayas.error || "Failed to load abayas");
+      grid.style.display = "none";
+      emptyState.style.display = "block";
+      return;
+    }
 
     if (!abayas || abayas.length === 0) {
       grid.style.display = "none";
@@ -177,6 +259,13 @@ function openUploadModal() {
 
 function closeUploadModal() {
   document.getElementById("uploadModal").classList.remove("active");
+  currentEditId = null;
+
+  document.querySelector("#uploadModal .modal-header h2").textContent = "Upload New Abaya";
+  document.querySelector("#uploadModal .btn-submit").textContent = "Upload Abaya";
+
+  const form = document.querySelector("#uploadModal form");
+  if (form) form.reset();
 }
 
 async function addAbaya(event) {
@@ -190,41 +279,92 @@ async function addAbaya(event) {
   const description = document.getElementById("abayaDescription").value;
   const imageFile = document.getElementById("abayaImage").files[0];
 
-  const formData = new FormData();
-  formData.append("abaya_name", abaya_name);
-  formData.append("fabric_type", fabric_type);
-  formData.append("price", price);
-  formData.append("description", description);
-  formData.append("image", imageFile);
-
   try {
-    const response = await fetch("http://localhost:5000/api/abayas", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${token}`
-      },
-      body: formData
-    });
+    let response;
 
-   const data = await response.json();
+    if (currentEditId) {
+      // EDIT MODE
+      response = await fetch(`http://localhost:5000/api/abayas/${currentEditId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          abaya_name,
+          fabric_type,
+          price,
+          description
+        })
+      });
+    } else {
+      // ADD MODE
+      const formData = new FormData();
+      formData.append("abaya_name", abaya_name);
+      formData.append("fabric_type", fabric_type);
+      formData.append("price", price);
+      formData.append("description", description);
+
+      if (imageFile) {
+        formData.append("image", imageFile);
+      }
+
+      response = await fetch("http://localhost:5000/api/abayas", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        },
+        body: formData
+      });
+    }
+
+    const data = await response.json();
 
     if (response.ok) {
-      alert(data.message || "Abaya uploaded successfully");
+      alert(data.message || (currentEditId ? "Abaya updated successfully" : "Abaya uploaded successfully"));
+
+      currentEditId = null;
+      document.querySelector("#uploadModal .modal-header h2").textContent = "Upload New Abaya";
+      document.querySelector("#uploadModal .btn-submit").textContent = "Upload Abaya";
+
       closeUploadModal();
       document.querySelector("#uploadModal form").reset();
       loadAbayas();
     } else {
-      alert(data.error || "Upload failed");
+      alert(data.error || "Operation failed");
     }
 
   } catch (error) {
-    console.error("Upload error:", error);
+    console.error("Save error:", error);
     alert("Server error: " + error.message);
   }
 }
 
-function editAbaya(id) {
-  alert("Edit feature can be added next.");
+async function editAbaya(id) {
+  try {
+    const response = await fetch(`http://localhost:5000/api/abayas/${id}`);
+    const abaya = await response.json();
+
+    if (!response.ok) {
+      alert(abaya.error || "Failed to load abaya details");
+      return;
+    }
+
+    currentEditId = id;
+
+    document.getElementById("abayaName").value = abaya.abaya_name || "";
+    document.getElementById("fabricType").value = abaya.fabric_type || "";
+    document.getElementById("abayaPrice").value = abaya.price || "";
+    document.getElementById("abayaDescription").value = abaya.description || "";
+
+    document.querySelector("#uploadModal .modal-header h2").textContent = "Edit Abaya";
+    document.querySelector("#uploadModal .btn-submit").textContent = "Update Abaya";
+
+    openUploadModal();
+  } catch (error) {
+    console.error("Edit load error:", error);
+    alert("Server error");
+  }
 }
 
 async function deleteAbaya(id) {
@@ -254,6 +394,80 @@ async function deleteAbaya(id) {
   }
 }
 
+function openProfileModal() {
+  document.getElementById("profileModal").classList.add("active");
+  loadDesignerProfile();
+}
+
+async function loadDesignerProfile() {
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch("http://localhost:5000/api/designer-profiles/me", {
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    if (res.ok) {
+      const profile = await res.json();
+      document.getElementById("brand_name").value = profile.brand_name || "";
+      document.getElementById("location").value = profile.location || "";
+      document.getElementById("years_experience").value = profile.years_experience || "";
+      document.getElementById("specialty").value = profile.specialty || "";
+      document.getElementById("instagram").value = profile.instagram || "";
+      document.getElementById("phone").value = profile.phone || "";
+      document.getElementById("portfolio").value = profile.portfolio || "";
+    }
+  } catch (err) {
+    console.error("Failed to load profile:", err);
+  }
+}
+
+function closeProfileModal() {
+  document.getElementById("profileModal").classList.remove("active");
+}
+
+async function saveDesignerProfile(e) {
+  e.preventDefault();
+
+  const token = localStorage.getItem("token");
+
+  const data = {
+    brand_name: document.getElementById("brand_name").value,
+    location: document.getElementById("location").value,
+    years_experience: document.getElementById("years_experience").value,
+    specialty: document.getElementById("specialty").value,
+    instagram: document.getElementById("instagram").value,
+    phone: document.getElementById("phone").value,
+    portfolio: document.getElementById("portfolio").value
+  };
+
+  try {
+    const res = await fetch("http://localhost:5000/api/designer-profiles/me", {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (res.ok) {
+      alert(result.message || "Profile saved");
+      closeProfileModal();
+    } else {
+      alert(result.error || "Failed to save profile");
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("Failed to save profile");
+  }
+}
+
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("userRole");
@@ -264,21 +478,18 @@ function logout() {
 
 window.addEventListener("click", function (event) {
   const uploadModal = document.getElementById("uploadModal");
+  const profileModal = document.getElementById("profileModal");
+
   if (event.target === uploadModal) {
     closeUploadModal();
   }
-});
 
-document.addEventListener("DOMContentLoaded", function () {
-  const modelFileInput = document.getElementById("modelFile");
-  if (modelFileInput) {
-    modelFileInput.addEventListener("change", function () {
-      if (this.files && this.files[0]) {
-        console.log("3D Model selected:", this.files[0].name);
-      }
-    });
+  if (event.target === profileModal) {
+    closeProfileModal();
   }
 });
 </script>
+
 </body>
+
 </html>

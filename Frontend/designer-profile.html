@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Designer Profile - Alreem Abaya</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .profile-cover {
+      height: 200px;
+      background: #ddd url('images/cover-placeholder.jpg') center/cover no-repeat;
+    }
+    .profile-info {
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      margin-top: -60px;
+      position: relative;
+    }
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border: 5px solid white;
+      border-radius: 50%;
+      background: #ccc url('images/avatar-placeholder.png') center/cover no-repeat;
+      flex-shrink: 0;
+    }
+    .profile-details {
+      margin-left: 20px;
+      flex:1;
+    }
+    .profile-details h1 { margin:0; color:#802de3; }
+    .designer-rating { color:#ffc107; margin-top:5px; }
+    #contactBtn { background:#802de3; color:#fff; margin-left:auto; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; }
+
+    .profile-tabs { display:flex; gap:20px; padding:20px; border-bottom:1px solid #e0e0e0; }
+    .profile-tabs .tab { background:none; border:none; font-size:1.1em; cursor:pointer; padding:10px; }
+    .profile-tabs .tab.active { border-bottom:2px solid #802de3; color:#802de3; }
+
+    .tab-content { padding:0 20px 40px; }
+
+    .designer-abayas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .designer-abaya-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .designer-abaya-card:hover { transform: translateY(-5px); }
+    .designer-abaya-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+    .designer-abaya-card .info {
+      padding: 15px;
+    }
+    .designer-abaya-card .info h3 {
+      margin: 0 0 5px;
+      color: #030006;
+    }
+    .designer-abaya-card .info .price {
+      color: #802de3;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
+    <img class="logo" src="images/logo.png" />
+    <div class="header-links">
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    </div>
+    <div class="cart-icon">
+      <a href="checkout.html" title="View Orders">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- profile header with cover and avatar -->
+  <div class="profile-cover" id="profileCover"></div>
+  <div class="profile-info">
+    <div class="profile-avatar" id="profileAvatar"></div>
+    <div class="profile-details">
+      <h1 id="designerName">Designer</h1>
+      <p id="designerLocation">Location unknown</p>
+      <p id="designerYears">0 years</p>
+      <div class="designer-rating"><i class="fas fa-star"></i> <span id="designerRating">0.0</span> (<span id="designerReviews">0 reviews</span>)</div>
+    </div>
+    <button class="btn" id="contactBtn">Contact Designer</button>
+  </div>
+
+  <!-- tabs -->
+  <div class="profile-tabs">
+    <button class="tab active" data-target="collectionTab">Collection</button>
+    <button class="tab" data-target="aboutTab">About</button>
+  </div>
+
+  <div id="collectionTab" class="tab-content">
+    <div class="designer-abayas" id="abayaList"></div>
+  </div>
+  <div id="aboutTab" class="tab-content" style="display:none;">
+    <div class="about-content" id="designerAbout"><p>No information provided.</p></div>
+  </div>
+
+  <script>
+    
+    function getQueryParam(param) {
+      return new URLSearchParams(window.location.search).get(param);
+    }
+    function getCart() { return JSON.parse(localStorage.getItem('cart')||'[]'); }
+    function updateCartCount() {
+      const cart=getCart();
+      const cnt=cart.reduce((s,i)=>s+(i.quantity||0),0);
+      const el=document.getElementById('cartCount'); if(el) el.textContent=cnt;
+    }
+
+    function activateTab(tabId) {
+      document.querySelectorAll('.profile-tabs .tab').forEach(b=>{
+        b.classList.toggle('active', b.dataset.target===tabId);
+      });
+      document.querySelectorAll('.tab-content').forEach(c=>{
+        c.style.display = c.id===tabId ? 'block' : 'none';
+      });
+    }
+
+    async function loadDesignerAbayas() {
+      const id = getQueryParam('id');
+      if (!id) return;
+      try {
+        const res = await fetch('http://localhost:5000/api/abayas');
+        const abayas = await res.json();
+        const container = document.getElementById('abayaList');
+        container.innerHTML = '';
+        abayas.filter(a=>a.designer_id==id).forEach(a=>{
+          const img = a.image_url?('http://localhost:5000'+a.image_url):'images/abaya1.jpg';
+          container.innerHTML += `
+            <div class="designer-abaya-card" onclick="window.location.href='product.html?id=${a.abaya_id}'">
+              <img src="${img}" />
+              <div class="info">
+                <h3>${a.abaya_name}</h3>
+                <p class="price">SAR ${Number(a.price).toFixed(2)}</p>
+              </div>
+            </div>`;
+        });
+      } catch(e) { console.error(e); }
+    }
+
+async function loadDesignerProfile(userId) {
+  try {
+    const response = await fetch(`http://localhost:5000/api/designer-profiles/${userId}`);
+    const profile = await response.json();
+
+    if (!response.ok) {
+      console.error(profile.error || "Failed to load designer profile");
+      return;
+    }
+
+    document.getElementById("designerName").textContent =
+      profile.brand_name || profile.name || "Designer";
+
+    document.getElementById("designerEmail").textContent =
+      profile.email || "";
+
+    document.getElementById("designerLocation").textContent =
+      profile.location || "Location not available";
+
+    document.getElementById("designerYears").textContent =
+      profile.years_experience != null
+        ? `${profile.years_experience} years experience`
+        : "Experience not available";
+
+    document.getElementById("designerRating").textContent =
+      profile.rating != null
+        ? `${profile.rating} / 5`
+        : "No rating";
+
+    document.getElementById("designerReviews").textContent =
+      profile.reviews_count != null
+        ? `${profile.reviews_count} reviews`
+        : "0 reviews";
+
+    document.getElementById("designerSpecialty").textContent =
+      profile.specialty || "Specialty not available";
+
+    document.getElementById("designerPortfolio").textContent =
+      profile.portfolio || "No portfolio description";
+
+    document.getElementById("designerInstagram").textContent =
+      profile.instagram || "";
+
+    document.getElementById("designerPhone").textContent =
+      profile.phone || "";
+
+    if (profile.profile_image) {
+      document.getElementById("designerProfileImage").src =
+        profile.profile_image.startsWith("/uploads/")
+          ? `http://localhost:5000${profile.profile_image}`
+          : profile.profile_image;
+    }
+
+    if (profile.cover_image) {
+      document.getElementById("designerCoverImage").src =
+        profile.cover_image.startsWith("/uploads/")
+          ? `http://localhost:5000${profile.cover_image}`
+          : profile.cover_image;
+    }
+  } catch (error) {
+    console.error("loadDesignerProfile error:", error);
+  }
+}
+
+    document.addEventListener('DOMContentLoaded', ()=>{ updateCartCount(); loadDesignerProfile(); loadDesignerAbayas();
+      document.querySelectorAll('.profile-tabs .tab').forEach(b=>{
+        b.addEventListener('click', ()=>activateTab(b.dataset.target));
+      });
+      activateTab('collectionTab');
+    });
+    document.addEventListener('DOMContentLoaded', ()=>{ updateCartCount(); loadDesignerAbayas(); });
+  </script>
+</body>
+</html>

@@ -20,7 +20,14 @@
       <a href="browse.html">Browse Collections</a>
       <a href="custom-order.html">Custom Order</a>
       <a href="#about-us">About Us</a>
-      <a href="signin.html" class="btn">Sign in</a>
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    </div>
+    <!-- cart icon with order count -->
+    <div class="cart-icon">
+      <a href="checkout.html" title="View Orders">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
     </div>
   </div>
 
@@ -562,4 +569,15 @@
   // Load when page opens
   loadAbayas();
 </script>
+
+  <!-- cart count script -->
+  <script>
+    function getCart() { return JSON.parse(localStorage.getItem('cart')||'[]'); }
+    function updateCartCount() {
+      const cart = getCart();
+      const count = cart.reduce((s,i)=>s+(i.quantity||0),0);
+      const el=document.getElementById('cartCount'); if(el) el.textContent=count;
+    }
+    document.addEventListener('DOMContentLoaded', updateCartCount);
+  </script>
 </body>

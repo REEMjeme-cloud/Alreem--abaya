@@ -414,12 +414,29 @@
   <div class="header">
     <img class="logo" src="images/logo.png" />
     <div class="header-links">
+      <a href="Home.html">Home</a>
+      <a href="browse.html">Browse Collections</a>
+      <a href="custom-order.html">Custom Order</a>
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    </div>
+    <!-- cart icon with order count -->
+    <div class="cart-icon">
+      <a href="checkout.html" title="View Orders">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
+    </div>
+  </div>
+  <!-- Header Section -->
+  <div class="header">
+    <img class="logo" src="images/logo.png" />
+    <div class="header-links">
       <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
       <a href="Home.html">Home</a>
       <a href="browse.html">Browse Collections</a>
       <a href="custom-order.html">Custom Order</a>
       <a href="#about-us">About Us</a>
-      <a href="signin.html" class="btn">Sign in</a>
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
     </div>
   </div>
 
@@ -1003,6 +1020,17 @@ Thank you! Your order has been submitted. The designer will contact you soon.
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
+</script>
+
+<!-- cart count script -->
+<script>
+  function getCart() { return JSON.parse(localStorage.getItem('cart')||'[]'); }
+  function updateCartCount() {
+    const cart = getCart();
+    const count = cart.reduce((s,i)=>s+(i.quantity||0),0);
+    const el=document.getElementById('cartCount'); if(el) el.textContent=count;
+  }
+  document.addEventListener('DOMContentLoaded', updateCartCount);
 </script>
 </body>
 </html>

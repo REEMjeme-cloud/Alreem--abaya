@@ -28,8 +28,7 @@ async function loadAbayas() {
     abayas.forEach(abaya => {
       container.innerHTML += `
         <div class="card" onclick="viewAbaya(${abaya.abaya_id})">
-<img src="${abaya.image_url ? 'http://localhost:5000' + abaya.image_url : 'images/abaya1.jpg'}" alt="${abaya.abaya_name}">          <div class="card-info">
-            <div class="card-name">
+<img src="${imageSrc}" alt="${abaya.abaya_name}">            <div class="card-name">
               <p>Designer ID: ${abaya.designer_id}</p>
               <h3>${abaya.abaya_name}</h3>
               <span class="price">RM ${abaya.price}</span>
@@ -62,6 +61,15 @@ loadAbayas();
   <div class="header">
     <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
     <img class="logo" src="images/logo.png" />
+    <div class="header-links">
+      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    </div>
+    <!-- cart icon with order count -->
+    <div class="cart-icon">
+      <a href="checkout.html" title="View Orders">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount">0</span>
+      </a>
     </div>
   </div>
 
@@ -293,16 +301,17 @@ async function loadAbayas() {
     }
 
     abayas.forEach(abaya => {
-      const imageSrc = abaya.image_url
-        ? `http://localhost:5000${abaya.image_url}`
-        : "images/abaya1.jpg";
+      const imageSrc =
+  abaya.image_url && abaya.image_url !== "CURRENT_TIMESTAMP"
+    ? `http://localhost:5000${abaya.image_url}`
+    : "images/abaya1.jpg";
 
       container.innerHTML += `
         <div class="card" onclick="goToProduct(${abaya.abaya_id})">
           <img src="${imageSrc}" alt="${abaya.abaya_name}" />
           <div class="card-info">
             <div class="card-name">
-              <p>${abaya.designer_name || "Designer"}</p>
+              <p><a href="designer-profile.html?id=${abaya.designer_id}" style="color:#802de3; text-decoration:none;">${abaya.designer_name || "Designer"}</a></p>
               <h3>${abaya.abaya_name}</h3>
               <span class="price">SAR ${Number(abaya.price).toFixed(2)}</span>
               <p>${abaya.description || ""}</p>
@@ -325,6 +334,16 @@ function goToProduct(id) {
 }
 
 loadAbayas();
+</script>
+
+<script>
+  function getCart() { return JSON.parse(localStorage.getItem('cart')||'[]'); }
+  function updateCartCount() {
+    const cart = getCart();
+    const count = cart.reduce((s,i)=>s+(i.quantity||0),0);
+    const el = document.getElementById('cartCount'); if(el) el.textContent = count;
+  }
+  document.addEventListener('DOMContentLoaded', updateCartCount);
 </script>
 
 </body>
