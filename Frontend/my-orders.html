@@ -232,6 +232,7 @@
 </div>
 
 <script>
+const API_BASE = "http://localhost:5000";
 const token = localStorage.getItem("token");
 const orderId = localStorage.getItem("selectedOrderId");
 
@@ -269,7 +270,7 @@ async function loadOrder() {
   }
 
   try {
-    const res = await fetch(`http://localhost:5000/api/custom-orders/${orderId}`, {
+    const res = await fetch(`${API_BASE}/api/custom-orders/${orderId}`, {
       headers: { Authorization: `Bearer ${token}` }
     });
 

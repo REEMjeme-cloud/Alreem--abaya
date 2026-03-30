@@ -1,0 +1,21 @@
+
+> alreem-backend@1.0.0 start
+> node server.js
+
+[dotenv@17.3.1] injecting env (6) from .env -- tip: ⚙️  override existing env vars with { override: true }
+[dotenv@17.3.1] injecting env (0) from .env -- tip: 🔐 prevent committing .env to code: https://dotenvx.com/precommit
+Server running on port 5000
+Database connection failed:
+GET abayas error: Error: Can't add new command when connection is in closed state
+    at Connection._addCommandClosedState (/app/Backend/alreem-backend/node_modules/mysql2/lib/base/connection.js:159:17)
+    at Connection.query (/app/Backend/alreem-backend/node_modules/mysql2/lib/base/connection.js:604:17)
+    at /app/Backend/alreem-backend/routes/abayas.js:109:6
+    at Layer.handleRequest (/app/Backend/alreem-backend/node_modules/router/lib/layer.js:152:17)
+    at next (/app/Backend/alreem-backend/node_modules/router/lib/route.js:157:13)
+    at Route.dispatch (/app/Backend/alreem-backend/node_modules/router/lib/route.js:117:3)
+    at handle (/app/Backend/alreem-backend/node_modules/router/index.js:435:11)
+    at Layer.handleRequest (/app/Backend/alreem-backend/node_modules/router/lib/layer.js:152:17)
+    at /app/Backend/alreem-backend/node_modules/router/index.js:295:15
+    at processParams (/app/Backend/alreem-backend/node_modules/router/index.js:582:12) {
+  fatal: true
+}

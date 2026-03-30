@@ -1,6 +1,8 @@
 const loginForm = document.getElementById("loginForm");
 const message = document.getElementById("message");
 
+const API_BASE = "http://localhost:5000";
+
 loginForm.addEventListener("submit", async function (e) {
   e.preventDefault();
 
@@ -8,7 +10,7 @@ loginForm.addEventListener("submit", async function (e) {
   const password = document.getElementById("password").value;
 
   try {
-    const response = await fetch("http://localhost:5000/api/users/login", {
+    const response = await fetch(`${API_BASE}/api/users/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

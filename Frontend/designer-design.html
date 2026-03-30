@@ -107,9 +107,11 @@ const token = localStorage.getItem("token");
 const orderId = localStorage.getItem("currentOrderId");
 const receiverId = localStorage.getItem("chatReceiverId");
 
+const API_BASE = "http://localhost:5000";
+
 async function loadOrderDetails() {
   try {
-    const response = await fetch(`http://localhost:5000/api/custom-orders/designer/${orderId}`, {
+    const response = await fetch(`${API_BASE}/api/custom-orders/designer/${orderId}`, {
       headers: {
         Authorization: `Bearer ${token}`
       }
@@ -270,7 +272,7 @@ async function sendToServer(image) {
   const receiverId = localStorage.getItem("chatReceiverId");
   const orderId = localStorage.getItem("currentOrderId");
 
-  await fetch("http://localhost:5000/api/messages/send", {
+  await fetch(`${API_BASE}/api/messages/send`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

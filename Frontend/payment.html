@@ -118,6 +118,8 @@
   </div>
 
 <script>
+const API_BASE = "http://localhost:5000";
+
 function getQueryParam(param) {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get(param);
@@ -146,7 +148,7 @@ async function makePayment() {
   }
 
   try {
-    const response = await fetch("http://localhost:5000/api/payments", {
+    const response = await fetch(`${API_BASE}/api/payments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -241,7 +243,7 @@ async function finalizePayment(){
   const orderRequests = cart.map(i=>{
     total += i.price * i.quantity;
 
-    return fetch('http://localhost:5000/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
+    return fetch(`${API_BASE}/api/orders`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
       abaya_id:i.abaya_id,order_type:'ready-made',size:i.size,color:i.color})}).
   then(r=>r.json()); });
 
@@ -250,7 +252,7 @@ async function finalizePayment(){
 
   // send payment
   const payment_method = document.getElementById('payment_method').value;
-  const response = await fetch('http://localhost:5000/api/payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
+  const response = await fetch(`${API_BASE}/api/payments`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
     order_id:firstOrder.order_id||'', amount:total, payment_method})});
 
   const data = await response.json();

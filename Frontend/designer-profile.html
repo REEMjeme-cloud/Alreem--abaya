@@ -143,6 +143,7 @@
 
     
    <script>
+const API_BASE = "http://localhost:5000";
 
 function getQueryParam(param) {
   return new URLSearchParams(window.location.search).get(param);
@@ -173,13 +174,13 @@ async function loadDesignerAbayas() {
   if (!id) return;
 
   try {
-    const res = await fetch('http://localhost:5000/api/abayas');
+    const res = await fetch(`${API_BASE}/api/abayas`);
     const abayas = await res.json();
     const container = document.getElementById('abayaList');
     container.innerHTML = '';
 
     abayas.filter(a => a.designer_id == id).forEach(a => {
-      const img = a.image_url ? ('http://localhost:5000' + a.image_url) : 'images/abaya1.jpg';
+      const img = a.image_url ? (API_BASE + a.image_url) : 'images/abaya1.jpg';
       container.innerHTML += `
         <div class="designer-abaya-card" onclick="window.location.href='product.html?id=${a.abaya_id}'">
           <img src="${img}" />
@@ -199,7 +200,7 @@ async function loadDesignerProfile() {
   if (!userId) return;
 
   try {
-const response = await fetch(`http://localhost:5000/api/designer-profiles/${userId}`);    
+const response = await fetch(`${API_BASE}/api/designer-profiles/${userId}`);
 const profile = await response.json();
 
     if (!response.ok) {

@@ -242,11 +242,13 @@ function view3D(abayaId) {
 </script>
 
 <script>
+const API_BASE = "http://localhost:5000";
+
 async function loadAbayas() {
   const container = document.getElementById("abayaContainer");
 
   try {
-    const response = await fetch("http://localhost:5000/api/abayas");
+    const response = await fetch(`${API_BASE}/api/abayas`);
     const abayas = await response.json();
 
     container.innerHTML = "";
@@ -264,7 +266,7 @@ async function loadAbayas() {
     abayas.forEach(abaya => {
       const imageSrc =
   abaya.image_url && abaya.image_url !== "CURRENT_TIMESTAMP"
-    ? `http://localhost:5000${abaya.image_url}`
+    ? `${API_BASE}${abaya.image_url}`
     : "images/abaya1.jpg";
 
       container.innerHTML += `

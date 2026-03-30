@@ -173,6 +173,8 @@
   </style>
 
   <script>
+const API_BASE = "http://localhost:5000";
+
 function getQueryParam(param) {
   const urlParams = new URLSearchParams(window.location.search);
   return urlParams.get(param);
@@ -187,7 +189,7 @@ async function loadProduct() {
   }
 
   try {
-    const response = await fetch(`http://localhost:5000/api/abayas/${abayaId}`);
+    const response = await fetch(`${API_BASE}/api/abayas/${abayaId}`);
     const product = await response.json();
 
     if (!response.ok) {
@@ -197,7 +199,7 @@ async function loadProduct() {
 
    document.getElementById("main-image").src =
   product.image_url
-    ? "http://localhost:5000" + product.image_url
+    ? API_BASE + product.image_url
     : "images/abaya1.jpg";
 
     document.getElementById("product-title").textContent = product.abaya_name;
@@ -211,7 +213,7 @@ async function loadProduct() {
     document.querySelector(".view-options .view-btn:first-child").onclick = () =>
       viewImage(
         product.image_url
-          ? "http://localhost:5000" + product.image_url
+          ? API_BASE + product.image_url
           : "images/abaya1.jpg"
       );
 
@@ -281,7 +283,7 @@ async function placeOrder(orderType) {
   }
 
   try {
-    const productResponse = await fetch(`http://localhost:5000/api/abayas/${abayaId}`);
+    const productResponse = await fetch(`${API_BASE}/api/abayas/${abayaId}`);
     const product = await productResponse.json();
 
     if (!productResponse.ok) {
@@ -289,7 +291,7 @@ async function placeOrder(orderType) {
       return;
     }
 
-    const response = await fetch("http://localhost:5000/api/orders", {
+    const response = await fetch(`${API_BASE}/api/orders`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
