@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Designer Tool</title>
+
+<style>
+body {
+  margin: 0;
+  display: flex;
+  height: 100vh;
+  font-family: Arial;
+  background: #f7f4fb;
+}
+
+.left {
+  width: 65%;
+}
+
+#viewer {
+  width: 100%;
+  height: 100%;
+  background: #eee8f8;
+}
+
+.right {
+  width: 35%;
+  background: white;
+  padding: 20px;
+  box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+}
+
+input, select, textarea {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 10px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #802de3;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="left">
+  <div id="viewer"></div>
+</div>
+
+<div class="right">
+  <h2>Design Abaya</h2>
+
+  <p>Order: <span id="orderId"></span></p>
+  <div id="orderDetails" style="margin-bottom:20px; padding:15px; background:#f7f4fb; border-radius:12px;">
+  <h3 style="margin-top:0; color:#802de3;">Customer Request</h3>
+  <p><strong>Customer:</strong> <span id="customerName">-</span></p>
+  <p><strong>Style:</strong> <span id="orderStyle">-</span></p>
+  <p><strong>Color:</strong> <span id="orderColor">-</span></p>
+  <p><strong>Fabric:</strong> <span id="orderFabric">-</span></p>
+  <p><strong>Occasion:</strong> <span id="orderOccasion">-</span></p>
+  <p><strong>Budget:</strong> <span id="orderBudget">-</span></p>
+  <p><strong>Notes:</strong> <span id="orderNotes">-</span></p>
+</div>
+<label>Color</label> <input type="color" id="colorPicker">
+<label>Fabric</label> <select id="fabric"> <option value="">Plain</option> <option value="textures/silk.jpg">Silk</option> <option value="textures/cotton.jpg">Cotton</option> </select>
+<label>Message</label>
+
+  <textarea id="message"></textarea>
+  <label>Preview Image</label>
+  <input type="file" id="previewImage" accept="image/*">
+
+<button onclick="sendDesign()">Send Design</button>
+</div>
+
+<script type="module">
+import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+if (!token || !orderId || !receiverId) {
+  alert("Missing order or chat data");
+  window.location.href = "designer-dashboard.html";
+}
+
+const viewer = document.getElementById('viewer');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xeee8f8);
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 1000);
+camera.position.set(0, 1.5, 4);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: true
+});
+
+const token = localStorage.getItem("token");
+const orderId = localStorage.getItem("currentOrderId");
+const receiverId = localStorage.getItem("chatReceiverId");
+
+async function loadOrderDetails() {
+  try {
+    const response = await fetch(`http://localhost:5000/api/custom-orders/designer/${orderId}`, {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const order = await response.json();
+
+    if (!response.ok) {
+      alert(order.error || "Failed to load order details");
+      return;
+    }
+
+    document.getElementById("orderId").textContent = order.order_id || "-";
+    document.getElementById("customerName").textContent = order.full_name || "-";
+    document.getElementById("orderStyle").textContent = order.style || "-";
+    document.getElementById("orderColor").textContent = order.color || "-";
+    document.getElementById("orderFabric").textContent = order.fabric || "-";
+    document.getElementById("orderOccasion").textContent = order.occasion || "-";
+    document.getElementById("orderBudget").textContent = order.budget || "-";
+    document.getElementById("orderNotes").textContent = order.additional_notes || "-";
+    document.getElementById("message").value =
+  `Here is your design preview for Order #${order.order_id}`;
+  } catch (error) {
+    console.error("Load order details error:", error);
+  }
+}
+
+loadOrderDetails();
+
+viewer.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x999999, 2));
+
+const light = new THREE.DirectionalLight(0xffffff, 2);
+light.position.set(3, 5, 2);
+scene.add(light);
+
+const loader = new GLTFLoader();
+const textureLoader = new THREE.TextureLoader();
+
+let modelMeshes = [];
+
+function resize() {
+  const w = viewer.clientWidth;
+  const h = viewer.clientHeight;
+
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', resize);
+
+function centerModel(object) {
+  const box = new THREE.Box3().setFromObject(object);
+  const center = box.getCenter(new THREE.Vector3());
+  const size = box.getSize(new THREE.Vector3());
+
+  object.position.x -= center.x;
+  object.position.y -= box.min.y;
+  object.position.z -= center.z;
+
+  const scale = 2 / Math.max(size.x, size.y, size.z);
+  object.scale.setScalar(scale);
+}
+
+loader.load('models/abaya.glb', (gltf) => {
+  const model = gltf.scene;
+
+  centerModel(model);
+
+  model.traverse((child) => {
+    if (child.isMesh) {
+      child.material = new THREE.MeshStandardMaterial({
+        color: 0x000000
+      });
+      modelMeshes.push(child);
+    }
+  });
+
+  scene.add(model);
+  resize();
+});
+
+// COLOR CHANGE
+document.getElementById("colorPicker").addEventListener("input", (e) => {
+  const color = e.target.value;
+  modelMeshes.forEach(m => {
+    m.material.color.set(color);
+  });
+});
+
+// FABRIC CHANGE
+document.getElementById("fabric").addEventListener("change", (e) => {
+  const fabric = e.target.value;
+
+  if (!fabric) {
+    modelMeshes.forEach(m => m.material.map = null);
+    return;
+  }
+
+  textureLoader.load(fabric, (tex) => {
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2); // makes fabric look better
+
+    modelMeshes.forEach(m => {
+      m.material.map = tex;
+      m.material.needsUpdate = true;
+    });
+  });
+});
+
+// ANIMATION
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+
+  modelMeshes.forEach(m => {
+  if (m.parent) {
+    m.parent.rotation.y += 0.005;
+  }
+});
+}
+animate();
+
+// SEND DESIGN
+window.sendDesign = async function () {
+  const token = localStorage.getItem("token");
+  const receiverId = localStorage.getItem("chatReceiverId");
+  const orderId = localStorage.getItem("currentOrderId");
+
+  const fileInput = document.getElementById("previewImage").files[0];
+  let previewImage = null;
+
+  // OPTION 1: If designer uploads image
+  if (fileInput) {
+    const reader = new FileReader();
+    reader.readAsDataURL(fileInput);
+
+    reader.onload = async () => {
+      previewImage = reader.result;
+
+      await sendToServer(previewImage);
+    };
+
+  } else {
+    // OPTION 2: Auto screenshot from 3D
+    previewImage = renderer.domElement.toDataURL("image/png");
+    await sendToServer(previewImage);
+  }
+};
+
+async function sendToServer(image) {
+  const token = localStorage.getItem("token");
+  const receiverId = localStorage.getItem("chatReceiverId");
+  const orderId = localStorage.getItem("currentOrderId");
+
+  await fetch("http://localhost:5000/api/messages/send", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify({
+      receiver_id: receiverId,
+      order_id: orderId,
+      message_text: document.getElementById("message").value,
+      preview_image: image
+    })
+  });
+
+  alert("Design sent!");
+}
+
+document.getElementById("orderId").textContent = localStorage.getItem("currentOrderId");
+</script>
+
+</body>
+</html>

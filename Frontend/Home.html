@@ -9,25 +9,40 @@
   <title>Alreem abaya</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+  <link rel="icon" href="images/logo.png">
 </head>
 <body id="top">
 
   <!-- Header Section -->
   <div class="header">
-    <img class="logo" src="images/logo.png" />
-    <div class="header-links">
+    <a href="Home.html">
+      <img class="logo" src="images/logo.png" /></a>
+
+       <!-- ✅ Hamburger Icon -->
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+
+    <div class="header-links" id="navMenu">
       <a href="#top">Home</a>
       <a href="browse.html">Browse Collections</a>
       <a href="custom-order.html">Custom Order</a>
       <a href="#about-us">About Us</a>
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
     </div>
-    <!-- cart icon with order count -->
-    <div class="cart-icon">
-      <a href="checkout.html" title="View Orders">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount">0</span>
-      </a>
+
+    <div class="header-right">
+      <a href="signin.html" class="btn signin-icon">
+        <i class="fas fa-user"></i></a>
+
+      <!-- cart icon with order count -->
+      <div class="cart-icon">
+        <a href="checkout.html" title="View Orders">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cartCount">0</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -40,21 +55,22 @@
         Discover unique abayas from renowned designers. Experience personalized
         shopping and custom orders.
       </p>
-      <div class="main-content-search">
-        <input placeholder="Start typing..." />
-        <button class="btn">Search</button>
-      </div>
+     
     </div>
     <div class="main-content-abaya-girl">
       <img src="images/abaya girl.png" />
     </div>
   </div>
-
-  <div class="slider">
-  <div class="slides">
-    <img src="images/slider1.jpeg" alt="">
-    <img src="images/slider2.jpeg" alt="">
-    <img src="images/slider3.jpeg" alt="">
+  <div class="hero-slider">
+  <div class="slides" id="slides">
+    <img src="images/IMAAGE1.png" alt="Abaya 1">
+    <img src="images/IMAAGE2.png" alt="Abaya 2">
+    <img src="images/imaaage1.png" alt="Abaya 3">
+  </div>
+  <div class="slider-dots">
+    <span class="dot active" onclick="goToSlide(0)"></span>
+    <span class="dot" onclick="goToSlide(1)"></span>
+    <span class="dot" onclick="goToSlide(2)"></span>
   </div>
 </div>
 
@@ -82,72 +98,16 @@
   <div class="trending-content" id="trending-card" >
     <span>Trending</span>
     <div class="trending-header">
-      <h1>Popular Abayas</h1>
+      <a href="browse.html"><h1>Popular Abayas</h1></a>
       <a href="browse.html"><button class="btn">View All</button></a>
     </div>
     <div class="carousel-container">
       <button class="arrow left-arrow" id="leftArrow">&lt;</button>
+            <button class="arrow right-arrow" id="rightArrow">&gt;</button>
+
       <div class="carousel">
-        <div class="trending-card">
+          <div id="trending-card" class="trending-card"></div>
           <div class="card">
-            <img src="images/abaya1.jpg" />
-            <div class="card-info">
-              <div class="card-name">
-                <p>Asma noor Designer</p>
-                <h3>Classic Black Abaya</h3>
-              </div>
-              <a>
-                <img src="images/online shop.png" />
-              </a>
-            </div>
-          </div>
-
-          <div class="card">
-            <img src="images/abaya2.jpg" />
-            <div class="card-info">
-              <div class="card-name">
-                <p>Fay ahmed Designer</p>
-                <h3>Classic Black Abaya</h3>
-              </div>
-              <a>
-                <img src="images/online shop.png" />
-              </a>
-            </div>
-          </div>
-
-          <div class="card">
-            <img src="images/abaya3.jpg" />
-            <div class="card-info">
-              <div class="card-name">
-                <p>Abeer idres Designer</p>
-                <h3>Classic Black Abaya</h3>
-              </div>
-              <a>
-                <img src="images/online shop.png" />
-              </a>
-            </div>
-          </div>
-
-          <div class="card">
-            <img src="images/abaya4.jpg" />
-            <div class="card-info">
-              <div class="card-name">
-                <p>Nada hassen Designer</p>
-                <h3>Classic Black Abaya</h3>
-              </div>
-              <a>
-                <img src="images/online shop.png" />
-              </a>
-            </div>
-          </div>
-
-          <div class="card">
-            <img src="images/abaya5.jpg" />
-            <div class="card-info">
-              <div class="card-name">
-                <p>Rurinoo Designer</p>
-                <h3>Classic Black Abaya</h3>
-              </div>
               <a>
                 <img src="images/online shop.png" />
               </a>
@@ -155,7 +115,15 @@
           </div>
         </div>
       </div>
-      <button class="arrow right-arrow" id="rightArrow">&gt;</button>
+    
+<div class="image-slider">
+  <button class="arrow left" onclick="prevImage()">❮</button>
+
+  <img id="mainImage" src="images/abaya1.jpg" />
+
+  <button class="arrow right" onclick="nextImage()">❯</button>
+</div>
+
     </div>
   </div>
   <div class="about-us" id="about-us">
@@ -184,7 +152,31 @@
       <img src="images/logo.png" alt="Alreem Abaya Logo" />
     </div>
   </div>
+<footer class="footer">
+  <div class="footer-container">
 
+    <div class="footer-column">
+      <a href="#">About Us</a>
+      <a href="#">My Account</a>
+      <a href="#">Track Order</a>
+      <a href="#">Returns & Exchanges</a>
+    </div>
+
+    <div class="footer-column">
+      <a href="#">Contact Us</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Returns & Exchange Policy</a>
+      <a href="#">Shipping Policy</a>
+    </div>
+
+    <div class="footer-column">
+      <a href="#">Selling Policy</a>
+      <a href="#">Vendor Sign in/up</a>
+      <a href="#">Vendor Homepage</a>
+    </div>
+
+  </div>
+</footer>
 
   <style>
     body {
@@ -206,6 +198,48 @@
 
 .logo {
   width: 100px;
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.hamburger span {
+  height: 3px;
+  width: 25px;
+  background: black;
+  margin: 4px 0;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+
+  .header {
+    position: relative;
+  }
+
+  .header-links {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 70px;
+    right: 20px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  }
+
+  .header-links.active {
+    display: flex;
+  }
+
+  .hamburger {
+    display: flex;
+  }
 }
 
 .header-links a {
@@ -237,14 +271,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 5px 15px;
+  padding: 20px 30px;
   border-radius: 15px;
 
 }
 
 .main-content-left-section {
   width: 500px;
-  margin: 60px;
+  margin: 20px 40px;
 }
 
 .main-content-search input {
@@ -265,32 +299,47 @@
   width: 300px;
 }
 
-.slider {
-  width: 100%;
-  height: 400px;
-  overflow: hidden;
+.hero-slider {
   position: relative;
+  width: 100%;
+  height: 350px;
+  overflow: hidden;
+  border-radius: 20px;
 }
 
 .slides {
   display: flex;
-  width: 400%;
-  animation: slide 16s infinite;
+  height: 100%;
+  transition: transform 0.6s ease-in-out;  /* JS controls this, remove animation */
 }
 
 .slides img {
   width: 100%;
-  height: 400px;
+  height: 100%;
   object-fit: cover;
+  object-position: top;
+  flex: 0 0 100%;
 }
 
-/* Animation */
-@keyframes slide {
-  0%   { transform: translateX(0); }
-  25%  { transform: translateX(-100%); }
-  50%  { transform: translateX(-200%); }
-  75%  { transform: translateX(-300%); }
-  100% { transform: translateX(0); }
+.slider-dots {
+  position: absolute;
+  bottom: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ccc;
+  cursor: pointer;
+}
+
+.dot.active {
+  background: #802de3;
 }
 
 
@@ -302,7 +351,6 @@
   gap: 20px;
   text-align: center;
   color: #030006;
-    transition: transform 0.3s ease;
 
 }
 
@@ -312,6 +360,10 @@
   border-radius: 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-10px);
 }
 
 .feature-card i {
@@ -413,7 +465,7 @@
 
 /* Main image */
 .card img {
-  width: 100%;
+  width:100px;
   transition: transform 0.4s ease;
 }
 
@@ -443,6 +495,116 @@
   transform: scale(1.1);
 }
 
+/* Home showcase (replaces old 3D section) */
+.abaya-showcase {
+  padding: 40px 25px;
+  background: #dbc2fa;
+}
+
+.abaya-showcase-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.abaya-showcase-media {
+  flex: 0 0 340px;
+}
+
+.abaya-showcase-media img {
+  width: 100%;
+  height: 620px;
+  object-fit: cover;
+  border-radius: 22px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+  border: 1px solid rgba(128, 45, 227, 0.18);
+  background: #f7f4fc;
+}
+
+.abaya-showcase-text {
+  flex: 1;
+  max-width: 520px;
+  text-align: left;
+}
+
+.abaya-showcase-text h2 {
+  color: #802de3;
+  font-size: 28px;
+  margin: 0 0 10px;
+}
+
+.abaya-showcase-text .subtitle {
+  font-weight: bold;
+  margin: 0 0 10px;
+}
+
+.abaya-showcase-text p {
+  line-height: 1.6;
+  margin: 0 0 15px;
+}
+
+@media (max-width: 860px) {
+  .abaya-showcase-container {
+    flex-direction: column;
+    text-align: center;
+  }
+  .abaya-showcase-text {
+    text-align: center;
+  }
+  .abaya-showcase-media {
+    flex: 0 0 auto;
+    width: min(420px, 100%);
+  }
+  .abaya-showcase-media img {
+    height: 380px;
+  }
+}
+
+.image-slider {
+  position: relative;
+  width: 700px ;
+  margin: 0;
+}
+
+.image-slider img {
+  width: 100%;
+  height: 500px;
+  object-fit: cover;
+ 
+}
+
+.img-wrapper {
+  position: relative;
+}
+
+.img-wrapper img {
+  width: 100%;
+  border-radius: 100px;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(0,0,0,0.5);
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.arrow.left { left: 5px; }
+.arrow.right { right: 5px; }
+
+.arrow:hover {
+  background: #802de3;
+}
+
+/* (Removed old 3D-related styles) */
 
 .about-us {
   background-color: #dbc2fa;
@@ -466,7 +628,7 @@
 }
 
 .about-content p {
-  margin-bottom: 15px;
+  margin-bottom: 0px;
   line-height: 1.6;
   font-size: 1em;
 }
@@ -490,11 +652,65 @@
   align-items: center;
   text-align: center;
   padding: 40px 25px;
-  margin-top: 20px;
+  margin-top: 0px;
 }
 
+.footer {
+  background-color: #1f1f1f;
+  color: #ddd;
+  padding: 40px 60px;
+}
+
+.footer-container {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.footer-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-column a {
+  color: #ddd;
+  text-decoration: none;
+  font-size: 16px;
+}
+
+.footer-column a:hover {
+  color: #a971ec; /* your purple theme */
+}
+
+
   </style>
+
   <script>
+
+let currentSlide = 0;
+const slides = document.getElementById("slides");
+const dots = document.querySelectorAll(".dot");
+const totalSlides = 3;
+
+function updateSlider() {
+  slides.style.transform = `translateX(-${currentSlide * 100}%)`;
+  dots.forEach(d => d.classList.remove("active"));
+  dots[currentSlide].classList.add("active");
+}
+
+function moveSlide(step) {
+  currentSlide = (currentSlide + step + totalSlides) % totalSlides;
+  updateSlider();
+}
+
+function goToSlide(index) {
+  currentSlide = index;
+  updateSlider();
+}
+
+setInterval(() => moveSlide(1), 4000);
+
     // Carousel functionality
     const carousel = document.querySelector('.carousel');
     const trendingCard = document.querySelector('.trending-card');
@@ -526,48 +742,57 @@
     }
   </script>
   <script>
-  const API_BASE = "http://localhost:5000";
+ const API_BASE = "http://localhost:5000";
 
-  async function loadAbayas() {
-    try {
-      const res = await fetch(`${API_BASE}/api/abayas`);
-      const abayas = await res.json();
+async function loadAbayas() {
+  try {
+    const res = await fetch(`${API_BASE}/api/abayas`);
+    let abayas = await res.json();
+    const container = document.querySelector(".trending-card");
+    if (!container) return;
 
-      const container = document.getElementById("trendingCard");
-      container.innerHTML = ""; // clear old cards
+    container.innerHTML = ""; // clear old cards
 
-      abayas.forEach((a) => {
-        const card = document.createElement("div");
-        card.className = "card";
+    abayas.forEach((a) => {
+      const card = document.createElement("div");
+      card.className = "card";
 
-        // If you don't have images in DB yet, we use a default image:
-        const imgSrc = "images/abaya1.jpg";
+      // Use actual image from server, fallback to default
+      const imgSrc = a.image_url ? `${API_BASE}${a.image_url}` : "images/abaya1.jpg";
 
-        card.innerHTML = `
-          <img src="${imgSrc}" alt="${a.abaya_name}" />
-          <div class="card-info">
-            <div class="card-name">
-              <p>Designer ID: ${a.designer_id}</p>
-              <h3>${a.abaya_name}</h3>
-              <p>${a.fabric_type} • RM ${a.price}</p>
-            </div>
-            <a href="#">
-              <img src="images/online shop.png" alt="shop" />
-            </a>
-          </div>
-        `;
+      card.innerHTML = `
+  <div class="card-img-wrapper">
+    <button class="arrow left" onclick="prevImage(${a.abaya_id})">❮</button>
 
-        container.appendChild(card);
-      });
+    <img id="image-${a.abaya_id}" src="${imgSrc}" />
 
-    } catch (err) {
-      console.error("Failed to load abayas:", err);
-      alert("Could not load abayas. Make sure backend is running.");
-    }
+    <button class="arrow right" onclick="nextImage(${a.abaya_id})">❯</button>
+  </div>
+
+  <div class="card-info">
+    <div class="card-name">
+      <p class="designer-label">Designer ID: ${a.designer_id}</p>
+      <h3>${a.abaya_name}</h3>
+      <p class="card-meta">${a.fabric_type} • SAR ${Number(a.price).toFixed(2)}</p>
+    </div>
+    <a href="browse.html">
+      <button class="btn card-btn">View</button>
+    </a>
+  </div>
+`;
+
+      container.appendChild(card);
+    });
+
+    // Update totalCards AFTER loading
+    totalCards = document.querySelectorAll('.trending-card .card').length;
+
+  } catch (err) {
+    console.error("Error loading abayas:", err);
   }
+}
 
-  // Load when page opens
-  loadAbayas();
+window.addEventListener("DOMContentLoaded", loadAbayas);
 </script>
 
   <!-- cart count script -->
@@ -580,4 +805,12 @@
     }
     document.addEventListener('DOMContentLoaded', updateCartCount);
   </script>
+
+  <script>
+function toggleMenu() {
+  document.getElementById("navMenu").classList.toggle("active");
+}
+
+</script>
+
 </body>

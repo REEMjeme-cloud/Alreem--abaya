@@ -30,15 +30,43 @@
       margin-left: 20px;
       flex:1;
     }
-    .profile-details h1 { margin:0; color:#802de3; }
-    .designer-rating { color:#ffc107; margin-top:5px; }
-    #contactBtn { background:#802de3; color:#fff; margin-left:auto; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; }
+    .profile-details h1 {
+       margin:0; 
+       color:#802de3; }
 
-    .profile-tabs { display:flex; gap:20px; padding:20px; border-bottom:1px solid #e0e0e0; }
-    .profile-tabs .tab { background:none; border:none; font-size:1.1em; cursor:pointer; padding:10px; }
-    .profile-tabs .tab.active { border-bottom:2px solid #802de3; color:#802de3; }
+    .designer-rating { 
+      color:#ffc107;
+       margin-top:5px; }
 
-    .tab-content { padding:0 20px 40px; }
+    #contactBtn { 
+      background:#802de3; 
+      color:#fff; 
+      margin-left:auto; 
+      padding:10px 20px; 
+      border:none; 
+      border-radius:8px; 
+      cursor:pointer; }
+
+    .profile-tabs { 
+      display:flex; 
+      gap:20px; 
+      padding:20px;
+       border-bottom:1px solid #e0e0e0;
+       }
+
+    .profile-tabs .tab { 
+      background:none; 
+      border:none; 
+      font-size:1.1em; 
+      cursor:pointer; 
+      padding:10px; }
+
+    .profile-tabs .tab.active { 
+      border-bottom:2px solid #802de3; 
+      color:#802de3; }
+
+    .tab-content { 
+      padding:0 20px 40px; }
 
     .designer-abayas {
       display: grid;
@@ -113,53 +141,66 @@
     <div class="about-content" id="designerAbout"><p>No information provided.</p></div>
   </div>
 
-  <script>
     
-    function getQueryParam(param) {
-      return new URLSearchParams(window.location.search).get(param);
-    }
-    function getCart() { return JSON.parse(localStorage.getItem('cart')||'[]'); }
-    function updateCartCount() {
-      const cart=getCart();
-      const cnt=cart.reduce((s,i)=>s+(i.quantity||0),0);
-      const el=document.getElementById('cartCount'); if(el) el.textContent=cnt;
-    }
+   <script>
 
-    function activateTab(tabId) {
-      document.querySelectorAll('.profile-tabs .tab').forEach(b=>{
-        b.classList.toggle('active', b.dataset.target===tabId);
-      });
-      document.querySelectorAll('.tab-content').forEach(c=>{
-        c.style.display = c.id===tabId ? 'block' : 'none';
-      });
-    }
+function getQueryParam(param) {
+  return new URLSearchParams(window.location.search).get(param);
+}
 
-    async function loadDesignerAbayas() {
-      const id = getQueryParam('id');
-      if (!id) return;
-      try {
-        const res = await fetch('http://localhost:5000/api/abayas');
-        const abayas = await res.json();
-        const container = document.getElementById('abayaList');
-        container.innerHTML = '';
-        abayas.filter(a=>a.designer_id==id).forEach(a=>{
-          const img = a.image_url?('http://localhost:5000'+a.image_url):'images/abaya1.jpg';
-          container.innerHTML += `
-            <div class="designer-abaya-card" onclick="window.location.href='product.html?id=${a.abaya_id}'">
-              <img src="${img}" />
-              <div class="info">
-                <h3>${a.abaya_name}</h3>
-                <p class="price">SAR ${Number(a.price).toFixed(2)}</p>
-              </div>
-            </div>`;
-        });
-      } catch(e) { console.error(e); }
-    }
+function getCart() {
+  return JSON.parse(localStorage.getItem('cart') || '[]');
+}
 
-async function loadDesignerProfile(userId) {
+function updateCartCount() {
+  const cart = getCart();
+  const cnt = cart.reduce((s, i) => s + (i.quantity || 0), 0);
+  const el = document.getElementById('cartCount');
+  if (el) el.textContent = cnt;
+}
+
+function activateTab(tabId) {
+  document.querySelectorAll('.profile-tabs .tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.target === tabId);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => {
+    c.style.display = c.id === tabId ? 'block' : 'none';
+  });
+}
+
+async function loadDesignerAbayas() {
+  const id = getQueryParam('id');
+  if (!id) return;
+
   try {
-    const response = await fetch(`http://localhost:5000/api/designer-profiles/${userId}`);
-    const profile = await response.json();
+    const res = await fetch('http://localhost:5000/api/abayas');
+    const abayas = await res.json();
+    const container = document.getElementById('abayaList');
+    container.innerHTML = '';
+
+    abayas.filter(a => a.designer_id == id).forEach(a => {
+      const img = a.image_url ? ('http://localhost:5000' + a.image_url) : 'images/abaya1.jpg';
+      container.innerHTML += `
+        <div class="designer-abaya-card" onclick="window.location.href='product.html?id=${a.abaya_id}'">
+          <img src="${img}" />
+          <div class="info">
+            <h3>${a.abaya_name}</h3>
+            <p class="price">SAR ${Number(a.price).toFixed(2)}</p>
+          </div>
+        </div>`;
+    });
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadDesignerProfile() {
+  const userId = getQueryParam("id");
+  if (!userId) return;
+
+  try {
+const response = await fetch(`http://localhost:5000/api/designer-profiles/${userId}`);    
+const profile = await response.json();
 
     if (!response.ok) {
       console.error(profile.error || "Failed to load designer profile");
@@ -168,9 +209,6 @@ async function loadDesignerProfile(userId) {
 
     document.getElementById("designerName").textContent =
       profile.brand_name || profile.name || "Designer";
-
-    document.getElementById("designerEmail").textContent =
-      profile.email || "";
 
     document.getElementById("designerLocation").textContent =
       profile.location || "Location not available";
@@ -181,52 +219,35 @@ async function loadDesignerProfile(userId) {
         : "Experience not available";
 
     document.getElementById("designerRating").textContent =
-      profile.rating != null
-        ? `${profile.rating} / 5`
-        : "No rating";
+      profile.rating != null ? profile.rating : "0.0";
 
     document.getElementById("designerReviews").textContent =
-      profile.reviews_count != null
-        ? `${profile.reviews_count} reviews`
-        : "0 reviews";
+      profile.reviews_count != null ? `${profile.reviews_count} reviews` : "0 reviews";
 
-    document.getElementById("designerSpecialty").textContent =
-      profile.specialty || "Specialty not available";
+    document.getElementById("designerAbout").innerHTML =
+      `<p>${profile.portfolio || "No information provided."}</p>`;
 
-    document.getElementById("designerPortfolio").textContent =
-      profile.portfolio || "No portfolio description";
+    document.getElementById("contactBtn").onclick = () => {
+      window.location.href = `mailto:${profile.email}`;
+    };
 
-    document.getElementById("designerInstagram").textContent =
-      profile.instagram || "";
-
-    document.getElementById("designerPhone").textContent =
-      profile.phone || "";
-
-    if (profile.profile_image) {
-      document.getElementById("designerProfileImage").src =
-        profile.profile_image.startsWith("/uploads/")
-          ? `http://localhost:5000${profile.profile_image}`
-          : profile.profile_image;
-    }
-
-    if (profile.cover_image) {
-      document.getElementById("designerCoverImage").src =
-        profile.cover_image.startsWith("/uploads/")
-          ? `http://localhost:5000${profile.cover_image}`
-          : profile.cover_image;
-    }
   } catch (error) {
-    console.error("loadDesignerProfile error:", error);
+    console.error("error:", error);
   }
 }
 
-    document.addEventListener('DOMContentLoaded', ()=>{ updateCartCount(); loadDesignerProfile(); loadDesignerAbayas();
-      document.querySelectorAll('.profile-tabs .tab').forEach(b=>{
-        b.addEventListener('click', ()=>activateTab(b.dataset.target));
-      });
-      activateTab('collectionTab');
-    });
-    document.addEventListener('DOMContentLoaded', ()=>{ updateCartCount(); loadDesignerAbayas(); });
-  </script>
+document.addEventListener('DOMContentLoaded', () => {
+  updateCartCount();
+  loadDesignerProfile();
+  loadDesignerAbayas();
+
+  document.querySelectorAll('.profile-tabs .tab').forEach(b => {
+    b.addEventListener('click', () => activateTab(b.dataset.target));
+  });
+
+  activateTab('collectionTab');
+});
+
+</script>
 </body>
 </html>

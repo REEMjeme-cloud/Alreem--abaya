@@ -14,17 +14,19 @@
 
   <!-- Header Section -->
   <div class="header">
-    <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
-    <img class="logo" src="images/logo.png" />
-    <div class="header-links">
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    <div class="header-left">
+      <a href="Home.html"><img class="logo" src="images/logo.png" /></a>
+      <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
     </div>
-    <!-- cart icon with order count -->
-    <div class="cart-icon">
-      <a href="checkout.html" title="View Orders">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount">0</span>
-      </a>
+    <div class="header-right">
+      <a href="signin.html" class="btn signin-icon"><i class="fas fa-user"></i></a>
+      <!-- cart icon with order count -->
+      <div class="cart-icon">
+        <a href="checkout.html" title="View Orders">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cartCount">0</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -32,10 +34,7 @@
   <div class="product-details">
     <div class="product-image">
       <img id="main-image" src="images/abaya1.jpg" alt="Abaya Image" />
-      <div class="view-options">
-        <button class="view-btn" onclick="viewImage('images/abaya1.jpg')">View Image</button>
-        <button class="view-btn" onclick="view3D('abaya1')">View Video</button>
-      </div>
+  
     </div>
     <div class="product-info">
       <h1 id="product-title">Classic Black Abaya</h1>
@@ -173,8 +172,6 @@
     }
   </style>
 
-
-
   <script>
 function getQueryParam(param) {
   const urlParams = new URLSearchParams(window.location.search);
@@ -221,9 +218,9 @@ async function loadProduct() {
     document.querySelector(".view-options .view-btn:last-child").onclick = () =>
       view3D(product.abaya_id);
 
+
   } catch (error) {
     console.error("Error loading product:", error);
-    alert("Failed to load product");
   }
 }
 
@@ -323,7 +320,9 @@ async function placeOrder(orderType) {
 }
 
 document.addEventListener("DOMContentLoaded", function () {
+  document.addEventListener("DOMContentLoaded", () => {
   loadProduct();
+});
 
   document.getElementById("addCartBtn").addEventListener("click", function () {
     // gather current product info and options
@@ -346,10 +345,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // update cart badge on load
   updateCartCount();
-});
+}); 
+
 </script>
-
-
 
 </body>
 </html>

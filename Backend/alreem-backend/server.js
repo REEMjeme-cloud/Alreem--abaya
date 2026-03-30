@@ -20,7 +20,8 @@ const designerProfilesRoutes = require("./routes/designerProfiles");
 const messagesRoutes = require("./routes/messages");
 const paymentsRoutes = require("./routes/payments");
 const customOrdersRoutes = require("./routes/customOrders");
-const designersRoutes = require("./routes/designers");
+const designerRoutes = require("./routes/designers");
+
 
 app.use("/api/users", userRoutes);
 app.use("/api/abayas", abayasRoutes);
@@ -29,7 +30,8 @@ app.use("/api/designer-profiles", designerProfilesRoutes);
 app.use("/api/messages", messagesRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/custom-orders", customOrdersRoutes);
-app.use("/api/designers", designersRoutes);
+app.use("/api/designers", designerRoutes);
+app.use("/uploads", express.static("uploads"));
 
 
 

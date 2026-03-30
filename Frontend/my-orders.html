@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Order</title>
+
+  <style>
+    :root {
+      --purple: #802de3;
+      --purple-light: #e8dff5;
+      --track: #e0dce8;
+    }
+
+    body {
+      font-family: "Roboto", sans-serif;
+      background: #f5f3f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 25px 28px 32px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      color: var(--purple);
+      margin-bottom: 8px;
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 15px;
+      color: var(--purple);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    /* —— Horizontal progress —— */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin: 28px 0 32px;
+      padding: 0 8px;
+      position: relative;
+      --line-purple: 0%;
+    }
+
+    .status-bar::before {
+      content: "";
+      position: absolute;
+      top: 15px;
+      left: 8%;
+      right: 8%;
+      height: 4px;
+      border-radius: 4px;
+      z-index: 0;
+      background: linear-gradient(
+        to right,
+        var(--purple) 0%,
+        var(--purple) var(--line-purple),
+        var(--track) var(--line-purple),
+        var(--track) 100%
+      );
+      transition: background 0.35s ease;
+    }
+
+    .step {
+      text-align: center;
+      flex: 1;
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+    }
+
+    .circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #c4c0d0;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 32px;
+      margin: 0 auto;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+    }
+
+    .label {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #6b6578;
+      line-height: 1.25;
+      padding: 0 4px;
+    }
+
+    .step.active .circle {
+      background: var(--purple);
+      box-shadow: 0 2px 8px rgba(128, 45, 227, 0.35);
+    }
+
+    .step.active .label {
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    /* —— Custom order: horizontal bar —— */
+    .custom-order-bar {
+      background: linear-gradient(90deg, #faf8ff 0%, #ffffff 50%, #f7f4fc 100%);
+      border: 1px solid var(--purple-light);
+      border-radius: 999px;
+      padding: 16px 22px 18px;
+      margin-top: 8px;
+      box-shadow: 0 2px 12px rgba(128, 45, 227, 0.06);
+    }
+
+    .custom-order-bar .bar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--purple);
+      margin: 0 0 12px;
+      padding-left: 4px;
+    }
+
+    .bar-fields {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+    }
+
+    .bar-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: #fff;
+      border-radius: 999px;
+      font-size: 13px;
+      color: #333;
+      border: 1px solid rgba(128, 45, 227, 0.12);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .bar-chip strong {
+      color: var(--purple);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .bar-chip.notes-chip {
+      flex: 1 1 100%;
+      border-radius: 14px;
+      align-items: flex-start;
+    }
+
+    .chat-btn {
+      margin-top: 22px;
+      padding: 10px 20px;
+      background: var(--purple);
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .chat-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    #orderDetails.loading {
+      text-align: center;
+      color: #666;
+      padding: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .status-bar::before {
+        left: 6%;
+        right: 6%;
+      }
+      .custom-order-bar {
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <a href="custom-order.html" class="back-btn">← Back</a>
+
+  <h2>My Order</h2>
+
+  <div class="status-bar" id="statusBar" role="group" aria-label="Order progress">
+    <div class="step" id="step-pending" data-step="0">
+      <div class="circle">1</div>
+      <div class="label">Pending</div>
+    </div>
+    <div class="step" id="step-approved" data-step="1">
+      <div class="circle">2</div>
+      <div class="label">Approved</div>
+    </div>
+    <div class="step" id="step-in_progress" data-step="2">
+      <div class="circle">3</div>
+      <div class="label">In Progress</div>
+    </div>
+    <div class="step" id="step-completed" data-step="3">
+      <div class="circle">4</div>
+      <div class="label">Completed</div>
+    </div>
+  </div>
+
+  <div class="order-box" id="orderDetails">
+    <p class="loading">Loading order...</p>
+  </div>
+
+  <button type="button" class="chat-btn" onclick="goToChat()">💬 Chat with Designer</button>
+
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const orderId = localStorage.getItem("selectedOrderId");
+
+const STEP_KEYS = ["pending", "approved", "in_progress", "completed"];
+
+function normalizeStatus(raw) {
+  if (raw == null || raw === "") return "pending";
+  let s = String(raw).toLowerCase().trim().replace(/\s+/g, "_");
+  if (s === "in-progress") s = "in_progress";
+  return s;
+}
+
+function displayStatus(statusRaw) {
+  const status = normalizeStatus(statusRaw);
+  let idx = STEP_KEYS.indexOf(status);
+  if (idx < 0) idx = 0;
+
+  const bar = document.getElementById("statusBar");
+  const fillPct = STEP_KEYS.length <= 1 ? 0 : (idx / (STEP_KEYS.length - 1)) * 100;
+  bar.style.setProperty("--line-purple", `${fillPct}%`);
+
+  STEP_KEYS.forEach((key, i) => {
+    const el = document.getElementById("step-" + key);
+    if (!el) return;
+    if (i <= idx) el.classList.add("active");
+    else el.classList.remove("active");
+  });
+}
+
+async function loadOrder() {
+  const container = document.getElementById("orderDetails");
+  if (!orderId) {
+    container.innerHTML = "<p>No order selected. Go back and open an order from your list.</p>";
+    return;
+  }
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/custom-orders/${orderId}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      container.innerHTML = `<p>Could not load order: ${err.error || res.status}</p>`;
+      return;
+    }
+
+    const order = await res.json();
+    displayStatus(order.status);
+    displayDetails(order);
+  } catch (err) {
+    console.error("Error loading order:", err);
+    container.innerHTML = "<p>Could not load order. Check that the server is running.</p>";
+  }
+}
+
+function escapeHtml(s) {
+  if (s == null) return "";
+  const d = document.createElement("div");
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function displayDetails(order) {
+  const container = document.getElementById("orderDetails");
+  const oid = escapeHtml(orderId);
+  const st = escapeHtml(order.status || "pending");
+  const label = st.replace(/_/g, " ");
+
+  container.innerHTML = `
+    <div class="custom-order-bar">
+      <div class="bar-title">🧵 Custom Abaya Order</div>
+      <div class="bar-fields">
+        <span class="bar-chip"><strong>Order ID</strong> ${oid}</span>
+        <span class="bar-chip"><strong>Status</strong> ${label}</span>
+        <span class="bar-chip"><strong>Name</strong> ${escapeHtml(order.full_name) || "—"}</span>
+        <span class="bar-chip"><strong>Email</strong> ${escapeHtml(order.email) || "—"}</span>
+        <span class="bar-chip"><strong>Phone</strong> ${escapeHtml(order.phone) || "—"}</span>
+        <span class="bar-chip"><strong>Address</strong> ${escapeHtml(order.address) || "—"}</span>
+        <span class="bar-chip"><strong>Fabric</strong> ${escapeHtml(order.fabric) || "—"}</span>
+        <span class="bar-chip"><strong>Color</strong> ${escapeHtml(order.color) || "—"}</span>
+        <span class="bar-chip notes-chip"><strong>Notes</strong> ${escapeHtml(order.additional_notes) || "None"}</span>
+      </div>
+    </div>
+  `;
+}
+
+function goToChat() {
+  window.location.href = "messages.html";
+}
+
+loadOrder();
+</script>
+
+</body>
+</html>

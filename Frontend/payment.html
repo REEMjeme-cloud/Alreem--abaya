@@ -86,6 +86,7 @@
         .shipping-form .row { display:flex; gap:10px; }
         .shipping-form .row > div { flex:1; }
     </style>
+    
 </head>
 <body>
   <div class="checkout-steps" style="text-align:center; padding:20px;">
@@ -180,8 +181,7 @@ function updateSummaryDisplay(){
   container.innerHTML='';
   cart.forEach(item=>{
     sub += item.price*item.quantity;
-    container.innerHTML += `<p>${item.abaya_name} (${item.size}/${item.color}) x${item.quantity} - ${ (item.price*item.quantity).toFixed(2) } SAR</p>`;
-  });
+    container.innerHTML += `<p>${item.abaya_name} (${item.size}/${item.color}) x${item.quantity} - ${ (item.price*item.quantity).toFixed(2) } SAR</p>`;});
   document.getElementById('subtotal').textContent=sub.toFixed(2);
   const vat=sub*0.15;
   document.getElementById('vat').textContent=vat.toFixed(2);
@@ -203,9 +203,11 @@ function showStep(step){
         <button id="continueBtn" class="btn">Continue to Payment</button>
       </div>`;
     document.getElementById('continueBtn').addEventListener('click', ()=>{
+      
       // ideally validate; skip for brevity
       showStep(2);
     });
+
   } else {
     formArea.innerHTML = `
       <div class="payment-card">
@@ -230,30 +232,42 @@ function showStep(step){
 async function finalizePayment(){
   const token = localStorage.getItem('token');
   if(!token){ alert('Sign in first'); window.location.href='signin.html'; return; }
+
   // create orders from cart
-  const cart=getCart(); if(cart.length===0) return;
+  const cart=getCart(); 
+  if(cart.length===0) return;
+
   let total=0;
   const orderRequests = cart.map(i=>{
     total += i.price * i.quantity;
+
     return fetch('http://localhost:5000/api/orders',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
-      abaya_id:i.abaya_id,order_type:'ready-made',size:i.size,color:i.color
-    })}).then(r=>r.json());
-  });
+      abaya_id:i.abaya_id,order_type:'ready-made',size:i.size,color:i.color})}).
+  then(r=>r.json()); });
+
   const results = await Promise.all(orderRequests);
   const firstOrder = results[0]||{};
+
   // send payment
   const payment_method = document.getElementById('payment_method').value;
   const response = await fetch('http://localhost:5000/api/payments',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({
-    order_id:firstOrder.order_id||'', amount:total, payment_method
-  })});
+    order_id:firstOrder.order_id||'', amount:total, payment_method})});
+
   const data = await response.json();
   const msg=document.getElementById('msg');
-  if(response.ok){ msg.textContent = data.message || 'Payment created'; localStorage.setItem('cart','[]'); }
-  else msg.textContent = data.error||'Payment failed';
-}
 
-function getQueryParam(param){const u=new URLSearchParams(window.location.search);return u.get(param);} 
+  if (response.ok) {
+  const vat = total * 0.15;
+  const grandTotal = (total + vat).toFixed(2); // ← add this
+  localStorage.setItem('lastPaymentMethod', payment_method);
+  localStorage.setItem('cart', '[]');
+  msg.textContent = data.message || 'Payment successful!';
+  
+  setTimeout(() => {
+    window.location.href = "pay-success.html";},1500);}}
 
+function getQueryParam(param){
+  const u=new URLSearchParams(window.location.search);return u.get(param);} 
 document.addEventListener('DOMContentLoaded',()=>{ updateSummaryDisplay(); showStep(1); });
 </script>
 

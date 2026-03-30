@@ -10,66 +10,28 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <script>
-async function loadAbayas() {
-  const container = document.getElementById("abayaContainer");
-
-  try {
-    const response = await fetch("http://localhost:5000/api/abayas");
-    const abayas = await response.json();
-
-    container.innerHTML = "";
-
-    if (!abayas || abayas.length === 0) {
-      container.innerHTML = "<p>No abayas found.</p>";
-      return;
-    }
-
-    abayas.forEach(abaya => {
-      container.innerHTML += `
-        <div class="card" onclick="viewAbaya(${abaya.abaya_id})">
-<img src="${imageSrc}" alt="${abaya.abaya_name}">            <div class="card-name">
-              <p>Designer ID: ${abaya.designer_id}</p>
-              <h3>${abaya.abaya_name}</h3>
-              <span class="price">RM ${abaya.price}</span>
-              <p>${abaya.fabric_type}</p>
-            </div>
-            <a href="#" class="shop-link" onclick="event.stopPropagation(); viewAbaya(${abaya.abaya_id})">
-              <img src="images/online shop.png" />
-            </a>
-          </div>
-        </div>
-      `;
-    });
-
-  } catch (error) {
-    console.error("Error loading abayas:", error);
-    container.innerHTML = "<p>Failed to load abayas.</p>";
-  }
-}
-
-function viewAbaya(id) {
-  window.location.href = `product.html?id=${id}`;
-}
-
-loadAbayas();
+// This script block is replaced by the complete version below
 </script>
 
 <body>
 
   <!-- Header Section -->
   <div class="header">
-    <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
-    <img class="logo" src="images/logo.png" />
-    <div class="header-links">
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    <div class="header-left">
+      <a href="Home.html"><img class="logo" src="images/logo.png" /></a>
+      <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
     </div>
-    <!-- cart icon with order count -->
-    <div class="cart-icon">
-      <a href="checkout.html" title="View Orders">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount">0</span>
-      </a>
+    <div class="header-right">
+      <a href="signin.html" class="btn signin-icon"><i class="fas fa-user"></i></a>
+      <!-- cart icon with order count -->
+      <div class="cart-icon">
+        <a href="checkout.html" title="View Orders">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cartCount">0</span>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -89,9 +51,6 @@ loadAbayas();
         <option>All Designers</option>
         <option>Asma Noor</option>
         <option>Fay Ahmed</option>
-        <option>Abeer Idres</option>
-        <option>Nada Hassen</option>
-        <option>Rurinoo</option>
       </select>
       <input type="text" placeholder="Search abayas..." class="search-input" />
       <button class="btn">Search</button>
@@ -111,7 +70,9 @@ loadAbayas();
 
 .browse-header {
   background-color: #dbc2fa;
-  padding: 40px 25px;
+  padding-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
   text-align: center;
   color: #030006;
 }
@@ -124,7 +85,7 @@ loadAbayas();
 
 .browse-header p {
   font-size: 1.2em;
-  margin-bottom: 30px;
+  margin-bottom: 15px;
 }
 
 .filters {
@@ -345,5 +306,5 @@ loadAbayas();
   }
   document.addEventListener('DOMContentLoaded', updateCartCount);
 </script>
-
+  
 </body>

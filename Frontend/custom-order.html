@@ -8,10 +8,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap"
-    rel="stylesheet"
-  />
+    rel="stylesheet"/>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+
   <style>
     .custom-order-container {
       max-width: 1200px;
@@ -34,6 +35,30 @@
       color: #666;
       font-size: 16px;
     }
+
+    .top-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 20px;
+}
+
+.orders-btn {
+  background: #802de3;
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 25px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.3s;
+}
+
+.orders-btn:hover {
+  background: #6a1b9a;
+}
 
     /* Designers Section */
     .designers-section {
@@ -407,41 +432,80 @@
     .back-link a:hover {
       text-decoration: underline;
     }
+
+.fabric-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.fabric-card {
+  border: 2px solid #e0d5f5;
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  background: #fff;
+  transition: 0.3s ease;
+}
+
+.fabric-card:hover {
+  border-color: #802de3;
+  transform: translateY(-3px);
+}
+
+.fabric-card.selected {
+  border-color: #802de3;
+  box-shadow: 0 0 10px rgba(128,45,227,0.25);
+}
+
+.fabric-card img {
+  width: 100%;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.fabric-card span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #333;
+}
+
   </style>
 </head>
 <body>
   <!-- Header Section -->
   <div class="header">
-    <img class="logo" src="images/logo.png" />
+    <a href="Home.html"><img class="logo" src="images/logo.png" /></a>
     <div class="header-links">
-      <a href="Home.html">Home</a>
-      <a href="browse.html">Browse Collections</a>
-      <a href="custom-order.html">Custom Order</a>
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+<a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>      <a href="browse.html">Browse Collections</a>
+                  <a href="custom-order.html">Custom Order</a>  
     </div>
-    <!-- cart icon with order count -->
-    <div class="cart-icon">
-      <a href="checkout.html" title="View Orders">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount">0</span>
-      </a>
-    </div>
-  </div>
-  <!-- Header Section -->
-  <div class="header">
-    <img class="logo" src="images/logo.png" />
-    <div class="header-links">
-      <a href="Home.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
-      <a href="Home.html">Home</a>
-      <a href="browse.html">Browse Collections</a>
-      <a href="custom-order.html">Custom Order</a>
-      <a href="#about-us">About Us</a>
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+
+    <div class="header-right">
+      <a href="signin.html" class="btn signin-icon"><i class="fas fa-user"></i></a>
+
+      <!-- cart icon with order count -->
+      <div class="cart-icon">
+        <a href="checkout.html" title="View Orders">
+          <i class="fas fa-shopping-cart"></i>
+          <span id="cartCount">0</span>
+        </a>
+      </div>
     </div>
   </div>
 
   <!-- Main Container -->
   <div class="custom-order-container">
+
+    <div class="top-actions">
+    <button class="orders-btn" onclick="goToMyOrders()">
+      <i class="fas fa-box"></i> My Orders
+    </button>
+  </div>
+
 
     <!-- Designers Section -->
     <div id="designersSection" class="designers-section">
@@ -455,18 +519,12 @@
       </div>
     </div>
 
-    <!-- Order Form Section -->
-    <div id="orderFormSection" class="order-form-section">
-      <div class="back-link">
-        <a href="#" onclick="backToDesigners()">
-          <i class="fas fa-arrow-left"></i> Back
-        </a>
-      </div>
+<div id="orderFormSection" class="order-form-section">
 
-      <div class="order-form-header">
-        <h2>Custom Abaya Order</h2>
-        <p>Create your perfect abaya with personalized specifications</p>
-      </div>
+  <div class="order-form-header">
+
+  </div>
+
 
       <!-- Progress Steps -->
       <div class="progress-steps">
@@ -492,40 +550,41 @@
       <div class="selected-designer-display">
         <span>Selected Designer:</span>
         <strong id="selectedDesignerName">-</strong>
-      </div>
+        </div>
 
-      <!-- Form Content -->
-      <div class="form-content">
+
+  <!-- FORM -->
+ <div class="form-content">
 
         <!-- Step 1: Contact Information -->
         <div id="step1" class="form-step active">
-          <h3 style="color: #333; margin-bottom: 20px;">Contact Information</h3>
+  <h3 style="color: #333; margin-bottom: 20px;">Contact Information</h3>
 
-          <div class="form-group">
-            <label for="fullName">Full Name</label>
-            <input type="text" id="fullName" placeholder="Enter your full name" required>
-          </div>
+  <div class="form-group">
+    <label for="fullName">Full Name</label>
+    <input type="text" id="fullName" placeholder="Enter your full name" required>
+  </div>
 
-          <div class="form-group">
-            <label for="email">Email Address</label>
-            <input type="email" id="email" placeholder="your.email@example.com" required>
-          </div>
+  <div class="form-group">
+    <label for="email">Email Address</label>
+    <input type="email" id="email" placeholder="your.email@example.com" required>
+  </div>
 
-          <div class="form-group">
-            <label for="phone">Phone Number</label>
-            <input type="tel" id="phone" placeholder="+1 (555) 000-0000" required>
-          </div>
+  <div class="form-group">
+    <label for="phone">Phone Number</label>
+    <input type="tel" id="phone" placeholder="+1 (555) 000-0000" required>
+  </div>
 
-          <div class="form-group">
-            <label for="address">Address</label>
-            <textarea id="address" placeholder="Enter your address" required></textarea>
-          </div>
+  <div class="form-group">
+    <label for="address">Address</label>
+    <textarea id="address" placeholder="Enter your address" required></textarea>
+  </div>
 
-          <div class="form-group">
-            <label for="specialRequests">Special Requests or Notes</label>
-            <textarea id="specialRequests" placeholder="Any special requests or notes for the designer"></textarea>
-          </div>
-        </div>
+  <div class="form-group">
+    <label for="specialRequests">Special Requests or Notes</label>
+    <textarea id="specialRequests" placeholder="Any special requests or notes for the designer"></textarea>
+  </div>
+</div>
 
         <!-- Step 2: Body Measurements -->
         <div id="step2" class="form-step">
@@ -597,17 +656,42 @@
           </div>
 
           <div class="form-group">
-            <label for="fabricType">Fabric Type</label>
-            <select id="fabricType" required>
-              <option value="">Select fabric type</option>
-              <option value="premium-cotton">Premium Cotton</option>
-              <option value="silk">Silk</option>
-              <option value="crepe">Crepe</option>
-              <option value="chiffon">Chiffon</option>
-              <option value="linen">Linen</option>
-              <option value="polyester-blend">Polyester Blend</option>
-            </select>
-          </div>
+  <label style="display:block; margin-bottom:12px;">Fabric Type</label>
+
+  <div class="fabric-options">
+    <div class="fabric-card" data-fabric="premium-cotton" onclick="selectFabric(this, 'premium-cotton')">
+      <img src="textures/cotton.jpg" alt="Cotton">
+      <span>Premium Cotton</span>
+    </div>
+
+    <div class="fabric-card" data-fabric="silk" onclick="selectFabric(this, 'silk')">
+      <img src="textures/silk.jpg" alt="Silk">
+      <span>Silk</span>
+    </div>
+
+    <div class="fabric-card" data-fabric="chiffon" onclick="selectFabric(this, 'chiffon')">
+      <img src="textures/chiffon.jpg" alt="Chiffon">
+      <span>Chiffon</span>
+    </div>
+
+    <div class="fabric-card" data-fabric="crepe" onclick="selectFabric(this, 'crepe')">
+      <img src="textures/crepe.jpg" alt="Crepe">
+      <span>Crepe</span>
+    </div>
+
+    <div class="fabric-card" data-fabric="linen" onclick="selectFabric(this, 'linen')">
+      <img src="textures/linen.jpg" alt="Linen">
+      <span>Linen</span>
+    </div>
+
+    <div class="fabric-card" data-fabric="polyester-blend" onclick="selectFabric(this, 'polyester-blend')">
+      <img src="textures/polyester-blend.jpg" alt="Polyester Blend">
+      <span>Polyester Blend</span>
+    </div>
+  </div>
+
+  <input type="hidden" id="fabricType" required>
+</div>
 
           <div class="form-group">
             <label style="display: block; margin-bottom: 12px;">Embellishments (Optional)</label>
@@ -661,105 +745,108 @@
 
   </div>
 
+
   <script>
-    // Sample designers data
-    const designers = [
-      {
-        id: 1,
-        name: 'Aisha Designs',
-        description: 'Specializing in elegant and modern abayas with traditional touches',
-        rating: 4.8,
-        reviews: 125,
-        icon: '👗'
-      },
-      {
-        id: 2,
-        name: 'Fatima Collections',
-        description: 'Luxury abayas with premium fabrics and intricate embroidery',
-        rating: 4.9,
-        reviews: 98,
-        icon: '✨'
-      },
-      {
-        id: 3,
-        name: 'Noor Fashion',
-        description: 'Contemporary designs blending traditional heritage with modern style',
-        rating: 4.7,
-        reviews: 156,
-        icon: '💎'
-      },
-      {
-        id: 4,
-        name: 'Leila Studio',
-        description: 'Custom abayas with personalized attention and quality craftsmanship',
-        rating: 4.9,
-        reviews: 89,
-        icon: '🌟'
-      },
-      {
-        id: 5,
-        name: 'Zainab Haute',
-        description: 'Premium designer abayas for special occasions and everyday wear',
-        rating: 4.8,
-        reviews: 112,
-        icon: '👑'
-      },
-      {
-        id: 6,
-        name: 'Samira Atelier',
-        description: 'Bespoke abayas crafted with precision and elegance',
-        rating: 4.6,
-        reviews: 87,
-        icon: '🎨'
-      }
-    ];
 
-    let selectedDesigner = null;
-    let currentStep = 1;
-    const totalSteps = 4;
-    let formData = {};
+let designers = [];
+let selectedDesigner = null;
+let currentStep = 1;
+const totalSteps = 4;
+let formData = {};
 
-    // Initialize the page
-    function init() {
-      renderDesigners();
+async function init() {
+  await loadDesigners();
+  //  Enable chat button if order already exists
+  if (localStorage.getItem("hasOrder")) {
+    const chatBtn = document.getElementById("chatBtn");
+    if (chatBtn) {chatBtn.disabled = false;
+    }
+  }
+}
+
+
+async function loadDesigners() {
+  try {
+    const response = await fetch("http://localhost:5000/api/designers");
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.error || "Failed to load designers");
+      return;
     }
 
-    // Render designer cards
-    function renderDesigners() {
-      const grid = document.getElementById('designersGrid');
-      grid.innerHTML = designers.map(designer => `
-        <div class="designer-card">
-          <div class="designer-avatar">${designer.icon}</div>
-          <div class="designer-name">${designer.name}</div>
-          <div class="designer-description">${designer.description}</div>
-          <div class="designer-rating">
-            <span class="stars">
-              ${'⭐'.repeat(Math.floor(designer.rating))}
-            </span>
-            <span class="rating-text">${designer.rating} (${designer.reviews} reviews)</span>
-          </div>
-          <div class="designer-card-buttons">
-            <button class="chat-btn" onclick="chatWithDesigner('${designer.name}')">
-              <i class="fas fa-comments"></i> Chat
-            </button>
-            <button class="select-btn" onclick="selectDesigner(${designer.id}, '${designer.name}')">
-              <i class="fas fa-check"></i> Select
-            </button>
-          </div>
-        </div>
-      `).join('');
-    }
+    designers = data;
+    console.log("Designers from DB:", designers);
+    renderDesigners();
+
+  } catch (error) {
+    console.error("Error loading designers:", error);
+    alert("Could not load designers from database");
+  }
+}
+
+function goToMyOrders() {
+  window.location.href = "my-orders.html";
+}
+
+function renderDesigners() {
+  const grid = document.getElementById("designersGrid");
+
+  if (!designers.length) {
+    grid.innerHTML = `
+      <div style="grid-column: 1 / -1; text-align:center; color:#666;">
+        No designers found.
+      </div>
+    `;
+    return;
+  }
+
+  grid.innerHTML = designers.map(designer => `
+    <div class="designer-card">
+      <div class="designer-avatar">
+        ${designer.name ? designer.name.charAt(0).toUpperCase() : "D"}
+      </div>
+
+      <div class="designer-name">${designer.name}</div>
+
+      <div class="designer-description">${designer.bio || designer.specialty || "Custom abaya designer"}
+      </div>
+
+      <div class="designer-rating">
+        <span class="rating-text">${designer.email || ""}</span>
+      </div>
+
+      <div class="designer-card-buttons">
+        <button class="chat-btn" onclick="chatWithDesigner(${designer.user_id}, '${designer.name}')">
+          <i class="fas fa-comments"></i> Chat
+        </button>
+
+        <button class="select-btn" onclick="selectDesigner(${designer.designer_id}, ${designer.user_id}, '${designer.name}')">
+          <i class="fas fa-check"></i> Select
+        </button>
+      </div>
+    </div>
+  `).join("");
+}
+
+window.addEventListener("DOMContentLoaded", init);
+
 
     // Select designer and show form
-    function selectDesigner(id, name) {
-      selectedDesigner = {id, name};
-      document.getElementById('designersSection').style.display = 'none';
-      document.getElementById('orderFormSection').classList.add('active');
-      document.getElementById('selectedDesignerName').textContent = name;
-      currentStep = 1;
-      showStep(1);
-      window.scrollTo(0, 0);
-    }
+function selectDesigner(designerId, userId, name) {
+  selectedDesigner = {
+    designer_id: designerId,
+    user_id: userId,
+    name: name
+  };
+
+  document.getElementById("designersSection").style.display = "none";
+  document.getElementById("orderFormSection").classList.add("active");
+  document.getElementById("selectedDesignerName").textContent = name;
+  currentStep = 1;
+  showStep(1);
+  window.scrollTo(0, 0);
+}
 
     // Back to designers
     function backToDesigners() {
@@ -771,7 +858,6 @@
 
     // Show specific step
     function showStep(step) {
-      // Hide all steps
       for (let i = 1; i <= totalSteps; i++) {
         document.getElementById(`step${i}`).classList.remove('active');
       }
@@ -801,6 +887,15 @@
       window.scrollTo(0, 0);
     }
 
+function selectFabric(card, fabricName) {
+  document.querySelectorAll('.fabric-card').forEach(c => {
+    c.classList.remove('selected');
+  });
+
+  card.classList.add('selected');
+  document.getElementById('fabricType').value = fabricName;
+}
+
     // Update progress steps
     function updateProgressSteps(activeStep) {
       const steps = document.querySelectorAll('.step');
@@ -822,7 +917,7 @@
         const email = document.getElementById('email').value.trim();
         const phone = document.getElementById('phone').value.trim();
         const address = document.getElementById('address').value.trim();
-        
+
         if (!fullName || !email || !phone || !address) {
           alert('Please fill in all required fields');
           isValid = false;
@@ -936,68 +1031,142 @@
       document.getElementById('selectedEmbellishments').value = selected;
     }
 
-    // Submit order
-    function submitOrder() {
-      if (!validateStep(currentStep)) {
-        return;
+// Submit order (CONNECTED TO BACKEND)
+async function submitOrder() {
+  if (!selectedDesigner) {
+  alert("Please select a designer first");
+  return;
+}
+ if (!validateStep(currentStep)) {
+    return;
+  }
+
+  saveStepData(currentStep);
+
+  const token = localStorage.getItem("token");
+   if (!token) {
+    alert("Please login first");
+    window.location.href = "signin.html";
+    return;
+  }
+
+  const orderData = {
+    designer_id: selectedDesigner.designer_id,
+    designer_user_id: selectedDesigner.user_id,
+    full_name: formData.fullName,
+    email: formData.email,
+    phone: formData.phone,
+    address: formData.address,
+    special_requests: formData.specialRequests,
+    height: formData.height,
+    shoulder_width: formData.shoulderWidth,
+    bust: formData.bust,
+    waist: formData.waist,
+    hip: formData.hip,
+    sleeve_length: formData.sleeveLengths,
+    style: formData.style,
+    color: formData.color,
+    fabric: formData.fabric,
+    embellishments: formData.embellishments,
+    occasion: formData.occasion,
+    budget: formData.budget,
+    additional_notes: formData.additionalNotes
+  };
+
+try {
+  const response = await fetch("http://localhost:5000/api/custom-orders", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`
+    },
+    body: JSON.stringify(orderData)
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    alert(data.error || "Failed to submit order");
+    return;
+  }
+
+  // 🔥 SAVE DATA
+  localStorage.setItem("selectedOrderId", data.order_id);
+  localStorage.setItem("chatReceiverId", selectedDesigner.user_id);
+  localStorage.setItem("hasOrder", "true");
+
+  // 🚀 GO TO MY ORDERS PAGE
+  window.location.href = "my-orders.html";
+
+} catch (error) {
+  console.error("Error submitting order:", error);
+  alert("Something went wrong while submitting the order");
+}}
+
+async function loadMessages() {
+  const token = localStorage.getItem("token");
+  const orderId = localStorage.getItem("selectedOrderId");
+  const receiverId = localStorage.getItem("chatReceiverId");
+
+  try {
+    const res = await fetch(
+      `http://localhost:5000/api/messages/${orderId}/${receiverId}`,
+      {
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
       }
+    );
 
-      saveStepData(currentStep);
+    const messages = await res.json();
 
-      // Create summary
-      let summary = `
-ORDER SUMMARY
-=============
+    const container = document.getElementById("chatContainer");
+    container.innerHTML = "";
 
-Designer: ${selectedDesigner.name}
+    messages.forEach(msg => {
+      const div = document.createElement("div");
+      div.textContent = msg.message_text;
+      container.appendChild(div);
+    });
 
-CONTACT INFORMATION:
-- Name: ${formData.fullName}
-- Email: ${formData.email}
-- Phone: ${formData.phone}
-- Address: ${formData.address}
-
-MEASUREMENTS:
-- Height: ${formData.height}
-- Shoulder Width: ${formData.shoulderWidth}
-- Bust: ${formData.bust}
-- Waist: ${formData.waist}
-- Hip: ${formData.hip}
-- Sleeve Length: ${formData.sleeveLengths}
-
-DESIGN PREFERENCES:
-- Style: ${formData.style}
-- Primary Color: ${formData.color}
-- Fabric Type: ${formData.fabric}
-- Embellishments: ${formData.embellishments || 'None'}
-
-ADDITIONAL DETAILS:
-- Occasion: ${formData.occasion}
-- Budget Range: ${formData.budget}
-- Notes: ${formData.additionalNotes}
-
-Thank you! Your order has been submitted. The designer will contact you soon.
-      `;
-
-      alert(summary);
-      
-      // Reset and go back to designers
-      currentStep = 1;
-      document.getElementById('orderFormSection').classList.remove('active');
-      document.getElementById('designersSection').style.display = 'block';
-      document.getElementById('selectedDesignerName').textContent = '-';
-      formData = {};
-      window.scrollTo(0, 0);
-    }
+  } catch (err) {
+    console.error(err);
+  }
+}
 
     // Chat with designer
-    function chatWithDesigner(name) {
-      alert(`Opening chat with ${name}...\n\nThis would open a chat window with the designer.`);
-    }
+function chatWithDesigner(designerUserId, name) {
+  const userId = localStorage.getItem("userId");
+
+  if (!userId) {
+    alert("Please login first");
+    window.location.href = "signin.html";
+    return;
+  }
+
+  // Save chat info
+  localStorage.setItem("chatReceiverId", designerUserId);
+
+  // OPTIONAL: if no order yet
+  if (!localStorage.getItem("selectedOrderId")) {
+    alert("Please submit an order first");
+    return;
+  }
+
+  // ✅ GO TO CHAT PAGE
+  window.location.href = "messages.html";
+}
+
+function openChat() {
+  document.getElementById("chatSection").style.display = "block";
+  loadMessages();
+}
+
 
     // Initialize on page load
     window.addEventListener('DOMContentLoaded', init);
   </script>
+
   <script type="module">
   // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
@@ -1020,6 +1189,7 @@ Thank you! Your order has been submitted. The designer will contact you soon.
   // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const analytics = getAnalytics(app);
+
 </script>
 
 <!-- cart count script -->
@@ -1031,6 +1201,8 @@ Thank you! Your order has been submitted. The designer will contact you soon.
     const el=document.getElementById('cartCount'); if(el) el.textContent=count;
   }
   document.addEventListener('DOMContentLoaded', updateCartCount);
+
 </script>
+
 </body>
 </html>

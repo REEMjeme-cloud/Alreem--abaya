@@ -201,4 +201,19 @@ router.get("/:user_id", (req, res) => {
   });
 });
 
+router.put("/orders/:id/status", verifyToken, (req, res) => {
+  const { status } = req.body;
+  const orderId = req.params.id;
+
+  db.query(
+    "UPDATE orders SET status = ? WHERE id = ?",
+    [status, orderId],
+    (err) => {
+      if (err) return res.status(500).json({ error: err.message });
+
+      res.json({ message: "Status updated" });
+    }
+  );
+});
+
 module.exports = router;

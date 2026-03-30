@@ -84,17 +84,19 @@
 
 <!-- Header Section -->
 <div class="header">
-    <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
-    <img class="logo" src="images/logo.png" />
-    <div class="header-links">
-      <a href="signin.html" class="btn"><i class="fas fa-user"></i> Sign in</a>
+    <div class="header-left">
+        <a href="Home.html"><img class="logo" src="images/logo.png" /></a>
+        <a href="browse.html" class="back-btn"><i class="fas fa-arrow-left"></i> Back</a>
     </div>
-    <!-- cart icon with order count -->
-    <div class="cart-icon">
-      <a href="checkout.html" title="View Orders">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount">0</span>
-      </a>
+    <div class="header-right">
+        <a href="signin.html" class="btn signin-icon"><i class="fas fa-user"></i></a>
+        <!-- cart icon with order count -->
+        <div class="cart-icon">
+          <a href="checkout.html" title="View Orders">
+            <i class="fas fa-shopping-cart"></i>
+            <span id="cartCount">0</span>
+          </a>
+        </div>
     </div>
 </div>
 
@@ -178,6 +180,7 @@ async function saveOrder() {
             setTimeout(() => {
                 window.location.href = `payment.html?order_id=${data.order_id}`;
             }, 2000);
+            
         } else {
             msg.textContent = data.error || "Failed to save order.";
         }

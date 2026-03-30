@@ -27,6 +27,30 @@ router.post("/", verifyToken, (req, res) => {
   });
 });
 
+router.post("/", verifyToken, (req, res) => {
+  const user_id = req.user.user_id;
+  const { designer_id } = req.body;
+
+  if (!designer_id) {
+    return res.status(400).json({ error: "designer_id is required" });
+  }
+
+  const sql = `
+    INSERT INTO orders (user_id, designer_id, order_type, order_status, created_at, updated_at)
+    VALUES (?, ?, 'custom', 'pending', NOW(), NOW())
+  `;
+
+  db.query(sql, [user_id, designer_id], (err, result) => {
+    if (err) return res.status(500).json({ error: err.message });
+
+    // ✅ THIS IS WHAT YOU ASKED ABOUT
+    res.json({
+      message: "Order created",
+      order_id: result.insertId
+    });
+  });
+});
+
 
 
 // ✅ GET USER ORDERS
@@ -44,6 +68,32 @@ const user_id = req.user.user_id;
     if (err) return res.status(500).json({ error: "Database error" });
 
     res.json(results);
+  });
+});
+
+router.put("/:id/status", verifyToken, (req, res) => {
+  const orderId = req.params.id;
+  const { status } = req.body;
+
+  console.log("Updating order:", orderId, "Status:", status);
+
+  if (!status) {
+    return res.status(400).json({ error: "Status is required" });
+  }
+
+  const sql = `
+    UPDATE orders 
+    SET status = ?, updated_at = NOW()
+    WHERE order_id = ?   -- ✅ FIX HERE
+  `;
+
+  db.query(sql, [status, orderId], (err, result) => {
+    if (err) {
+      console.error("DB ERROR:", err); // 🔥 CHECK THIS
+      return res.status(500).json({ error: err.message });
+    }
+
+    res.json({ message: "Status updated successfully" });
   });
 });
 

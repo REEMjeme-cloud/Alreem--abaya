@@ -2,19 +2,25 @@ const express = require("express");
 const router = express.Router();
 const db = require("../config/db");
 
-// ✅ Get all designers
+// Get all designers from designer_profiles joined with users
 router.get("/", (req, res) => {
-  db.query("SELECT * FROM designers", (err, results) => {
+  const sql = `
+    SELECT dp.designer_id, dp.user_id, u.name, u.email, dp.portfolio
+    FROM designer_profiles dp
+    JOIN users u ON dp.user_id = u.user_id
+    ORDER BY dp.created_at DESC
+  `;
+
+  db.query(sql, (err, results) => {
     if (err) return res.status(500).json({ error: err.message });
     res.json(results);
   });
 });
 
-// ✅ Create designer row (if you still need it)
+// Do not allow empty designer insert
 router.post("/", (req, res) => {
-  db.query("INSERT INTO designers () VALUES ()", (err, result) => {
-    if (err) return res.status(500).json({ error: err.message });
-    res.status(201).json({ message: "Designer created", des_id: result.insertId });
+  return res.status(400).json({
+    error: "Use /api/designer-profiles to create a designer profile instead."
   });
 });
 

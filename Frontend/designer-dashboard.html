@@ -44,17 +44,31 @@
         </div>
 
         <!-- Abaya Grid -->
-        <div id="abayaGrid" class="abaya-grid">
-            <!-- Sample abayas will be dynamically added here -->
-        </div>
+<div id="abayaGrid" class="abaya-grid">
+  <!-- Sample abayas will be dynamically added here -->
+</div>
 
-        <!-- Empty State -->
-        <div id="emptyState" class="empty-state">
-            <i class="fas fa-inbox"></i>
-            <p>No abayas listed yet.</p>
-            <p style="font-size: 14px;">Click "Add New Abaya" to start uploading your designs!</p>
-        </div>
-    </div>
+<!-- Empty State -->
+<div id="emptyState" class="empty-state">
+  <i class="fas fa-inbox"></i>
+  <p>No abayas listed yet.</p>
+  <p style="font-size: 14px;">Click "Add New Abaya" to start uploading your designs!</p>
+</div>
+
+<!-- Custom Orders Section -->
+<div class="dashboard-header" style="margin-top:40px;">
+  <div>
+    <h2 class="dashboard-title">Custom Orders</h2>
+    <p class="dashboard-subtitle">Incoming customer requests</p>
+  </div>
+</div>
+
+<div id="ordersGrid" class="abaya-grid"></div>
+
+<div id="ordersEmpty" class="empty-state">
+  <i class="fas fa-inbox"></i>
+  <p>No custom orders yet.</p>
+</div>
 
     <!-- Upload Modal -->
     <div id="uploadModal" class="modal">
@@ -162,7 +176,9 @@
         </div>
     </div>
 
+
 <script>
+
 const role = localStorage.getItem("userRole");
 let currentEditId = null;
 
@@ -197,6 +213,91 @@ function initializeDashboard() {
   document.getElementById("userInitial").textContent = initial;
 
   loadAbayas();
+  loadCustomOrders();
+}
+
+async function loadCustomOrders() {
+  const token = localStorage.getItem("token");
+  const grid = document.getElementById("ordersGrid");
+  const empty = document.getElementById("ordersEmpty");
+  
+
+  try {
+    const res = await fetch("http://localhost:5000/api/custom-orders/designer", {
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+
+    const orders = await res.json();
+
+   console.log("ORDERS:", orders);
+
+
+    if (!orders || orders.length === 0) {
+      grid.style.display = "none";
+      empty.style.display = "block";
+      return;
+    }
+
+    empty.style.display = "none";
+    grid.style.display = "grid";
+
+    grid.innerHTML = orders.map(order => `
+      <div class="abaya-card">
+        <div class="abaya-info">
+          <h3>Order #${order.order_id}</h3>
+          <p><strong>Customer:</strong> ${order.full_name || "N/A"}</p>
+          <p><strong>Fabric:</strong> ${order.fabric || "N/A"}</p>
+          <p><strong>Color:</strong> ${order.color || "N/A"}</p>
+          <p><strong>Style:</strong> ${order.style || "N/A"}</p>
+
+          <div class="abaya-actions">
+            <button class="btn-small btn-edit"
+              onclick="openOrderChat(${order.order_id}, ${order.customer_user_id || 0})">
+              Chat
+            </button>
+            <div class="status-buttons">
+  <button class="status-btn approve"
+    onclick="updateStatus(${order.order_id}, 'approved')">
+    Approve
+  </button>
+
+  <button class="status-btn progress"
+    onclick="updateStatus(${order.order_id}, 'in_progress')">
+    In Progress
+  </button>
+
+  <button class="status-btn complete"
+    onclick="updateStatus(${order.order_id}, 'completed')">
+    Complete
+  </button>
+</div>
+          </div>
+        </div>
+      </div>
+    `).join("");
+  } catch (err) {
+    console.error("Load custom orders error:", err);
+  }
+}
+
+function openOrderChat(orderId, customerUserId) {
+  console.log("Order ID:", orderId);
+  console.log("Customer ID:", customerUserId);
+
+  localStorage.removeItem("selectedOrderId");
+  localStorage.removeItem("chatReceiverId");
+  
+  localStorage.setItem("selectedOrderId", orderId);
+  localStorage.setItem("chatReceiverId", customerUserId);
+  window.location.href = "messages.html";
+}
+
+function openDesignPage(orderId, customerUserId) {
+  localStorage.setItem("currentOrderId", orderId);
+  localStorage.setItem("chatReceiverId", customerUserId);
+  window.location.href = "designer-design.html";
 }
 
 async function loadAbayas() {
@@ -213,13 +314,6 @@ const response = await fetch("http://localhost:5000/api/abayas/my/list", {
 });
 
     const abayas = await response.json();
-    
-    if (!response.ok) {
-      console.error(abayas.error || "Failed to load abayas");
-      grid.style.display = "none";
-      emptyState.style.display = "block";
-      return;
-    }
 
     if (!abayas || abayas.length === 0) {
       grid.style.display = "none";
@@ -245,7 +339,9 @@ const response = await fetch("http://localhost:5000/api/abayas/my/list", {
           </div>
         </div>
       </div>
+
     `).join("");
+    
   } catch (error) {
     console.error("Error loading abayas:", error);
     emptyState.style.display = "block";
@@ -468,6 +564,37 @@ async function saveDesignerProfile(e) {
   }
 }
 
+async function updateStatus(orderId, status) {
+  const token = localStorage.getItem("token");
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/orders/${orderId}/status`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ status })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      alert(data.error || "Failed to update status");
+      return;
+    }
+
+    alert("Status updated!");
+
+    // 🔥 reload orders to reflect change
+    loadCustomOrders();
+
+  } catch (err) {
+    console.error("Status update error:", err);
+    alert("Error updating status");
+  }
+}
+
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("userRole");
@@ -489,7 +616,5 @@ window.addEventListener("click", function (event) {
   }
 });
 </script>
-
 </body>
-
 </html>
