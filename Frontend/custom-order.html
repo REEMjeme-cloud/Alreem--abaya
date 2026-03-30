@@ -747,6 +747,7 @@
 
 
   <script>
+const API_BASE = "http://localhost:5000";
 
 let designers = [];
 let selectedDesigner = null;
@@ -767,7 +768,7 @@ async function init() {
 
 async function loadDesigners() {
   try {
-    const response = await fetch("http://localhost:5000/api/designers");
+    const response = await fetch(`${API_BASE}/api/designers`);
     const data = await response.json();
 
     if (!response.ok) {
@@ -1074,7 +1075,7 @@ async function submitOrder() {
   };
 
 try {
-  const response = await fetch("http://localhost:5000/api/custom-orders", {
+  const response = await fetch(`${API_BASE}/api/custom-orders`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -1110,7 +1111,7 @@ async function loadMessages() {
 
   try {
     const res = await fetch(
-      `http://localhost:5000/api/messages/${orderId}/${receiverId}`,
+      `${API_BASE}/api/messages/${orderId}/${receiverId}`,
       {
         headers: {
           "Authorization": `Bearer ${token}`
